@@ -412,4 +412,119 @@ function render() {
   renderCalendar();
   save();
 }
-  
+save();
+}   // ← добавьте эту скобку, если её нет
+// ЧАСТЬ 2
+function exportSave() {
+  let raw = localStorage.getItem(KEY);
+  if (!raw && C) raw = JSON.stringify(C);
+  if (!raw) return alert("Нет сохранения.");
+  let a = document.createElement("a"), u = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+  a.href = u; a.download = "hockey-gm-save.json"; a.click(); URL.revokeObjectURL(u);
+}
+function importSave(file) {
+  if (!file) return;
+  let r = new FileReader();
+  r.onload = () => {
+    try {
+      let x = normalize(JSON.parse(r.result));
+      backup(); C = x; save(); show("game"); render();
+      alert("Сохранение импортировано.");
+    } catch (e) { alert("Ошибка импорта: " + e.message); }
+  };
+  r.readAsText(file);
+}
+// ЧАСТЬ 3
+$("new").onclick = () => { if (C && !confirm("Текущая карьера будет сохранена в резервную копию. Продолжить?")) return; chosen = 0; renderClubs(); show("setup"); };
+$("load").onclick = () => { if (load()) { show("game"); render(); } else { let b = localStorage.getItem(BACK); if (b && confirm("Основное сохранение повреждено. Восстановить резервную копию?")) { try { C = normalize(JSON.parse(b)); save(); show("game"); render(); } catch (e) { alert("Резервная копия повреждена."); } } else alert("Сохранение не найдено. Попробуй импортировать файл."); } };
+$("export").onclick = exportSave;
+$("import").onclick = () => $("file").click();
+$("file").onchange = e => importSave(e.target.files[0]);
+$("market").onchange = renderClubs;
+$("clubs").onclick = e => { let b = e.target.closest("[data-id]"); if (!b) return; chosen = +b.dataset.id; renderClubs(); $("start").disabled = false; };
+$("cancel").onclick = () => show("home");
+$("start").onclick = () => newCareer(chosen);
+$("play").onclick = () => { play(); render(); };
+$("meeting").onclick = () => { meeting("Внеплановое совещание"); render(); };
+// ЧАСТЬ 4
+$("playAll").onclick = () => {
+  if (allBusy) return;
+  allBusy = true;
+  let target = C.season;
+  function batch() {
+    let n = 0;
+    while (n < 4 && C.season === target && C.schedule.some(x => !x.done)) { play(); n++; }
+    render();
+    if (C.season === target && C.schedule.some(x => !x.done)) setTimeout(batch, 0);
+    else allBusy = false;
+  }
+  batch();
+};
+$("nav").onclick = e => {
+  const b = e.target.closest("#nav button[data]");
+  if (!b) return;
+  const page = b.getAttribute("data");
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("#game .screen").forEach(x => x.classList.toggle("hidden", x.id !== page));
+  if (page === "free") renderFA();
+  if (page === "draft") renderDraft();
+  if (page === "calendar") renderCalendar();
+};
+// ЧАСТЬ 5
+$("interview").onclick = () => { C.draft.interviews = true; C.interviews = C.draft.players.slice(0, 10).map(p => p.name + ": " + one(["Лидерские качества", "Есть вопросы к дисциплине", "Высокая мотивация", "Хочет клуб с планом развития"])); $("draftResult").textContent = "10 собеседований: " + C.interviews.join(" · "); save(); renderDraft(); };
+$("combine").onclick = () => { C.draft.combined = true; $("draftResult").textContent = "Комбайн завершён. Тесты доступны в карточках проспектов."; save(); };
+$("pick").onclick = draftPick;
+$("draftAuto").onclick = () => { if (!confirm("Симулировать все оставшиеся выборы?")) return; while (C.draft.pick < 224) { let d = C.draft, p = d.players.filter(x => !x.taken).sort((a, b) => b.rating - a.rating)[0]; if (!p) break; p.taken = true; if (d.pick % 32 === C.club) { p.salary = .95; p.years = 3; C.roster.push(p); } d.pick++; } save(); render(); };
+$("makeTrade").onclick = () => {
+  const p = C.roster.find(x => x.id === $("tradePlayer").value);
+  const cl = +$("tradeClub").value;
+  const pi = $("tradePick").value;
+  if (!p || cl === C.club) return;
+  const outPlayers = [p];
+  const outPicks = pi !== "" ? [C.picks[+pi]] : [];
+  const candidates = Array.from({ length: 3 }, () => {
+    const r = clamp(Math.round(p.rating + R(-10, 4)), 48, 92);
+    return player(R(20, 30), r);
+  });
+  const targetValue = outPlayers.reduce((s, x) => s + playerValue(x), 0) + outPicks.reduce((s, pk) => s + pickValue(pk), 0);
+  candidates.sort((a, b) => Math.abs(playerValue(a) - targetValue) - Math.abs(playerValue(b) - targetValue));
+  const got = candidates[0];
+  const evalRes = evaluateTrade(outPlayers, outPicks, [got], []);
+  if (!evalRes.accepted) { $("tradeResult").textContent = evalRes.reason; return; }
+  C.roster = C.roster.filter(x => x.id !== p.id);
+  C.roster.push(got);
+  if (pi !== "") C.picks.splice(+pi, 1);
+  const msg = `${names[cl][0]}: ${p.name} обменян на ${got.name}. ${evalRes.reason}`;
+  C.trades.push(msg); addNews(msg); $("tradeResult").textContent = msg; render();
+};
+
+// ЧАСТЬ 6
+$("league").onchange = renderFA;
+$("faList").onclick = e => {
+  let b = e.target.closest("[data-sign]"); if (!b) return;
+  let p = C.free.find(x => x.id === b.dataset.sign); if (!p) return;
+  let ask = p.rating / 100 * 10.4 * (p.agent / 3);
+  let v = Number(prompt("Запрос агента " + money(ask) + ". Предложение в млн:", ask.toFixed(2)));
+  if (!Number.isFinite(v) || v < ask * .9 || v > C.cap) return alert("Агент отклонил предложение или сумма некорректна.");
+  p.salary = v; p.years = R(1, 6); C.roster.push(p);
+  C.free = C.free.filter(x => x.id !== p.id);
+  addNews("Подписан свободный агент " + p.name); save(); render();
+};
+$("sendAHL").onclick = () => { let p = C.roster.find(x => x.id === $("ahlPlayer").value); if (p) { C.roster = C.roster.filter(x => x.id !== p.id); C.ahl.push(p); render(); } };
+$("recallAHL").onclick = () => { let p = C.ahl.shift(); if (p) { C.roster.push(p); render(); } };
+$("buyECHL").onclick = () => { if (C.echl) return alert("Партнёр уже есть."); let cost = Number(prompt("Цена ECHL партнёра 0,3–1,5 млн", "0.7")); if (!Number.isFinite(cost) || cost < .3 || cost > 1.5 || C.cash < cost) return alert("Неверная цена или недостаточно денег."); C.echl = { cost, players: Array.from({ length: R(2, 8) }, () => player(21, R(55, 70))) }; C.cash -= cost; render(); };
+$("ticket").onchange = e => { C.ticket = clamp(+e.target.value || 95, 20, 300); save(); };
+$("merch").onchange = e => { C.merch = clamp(+e.target.value || 45, 5, 250); save(); };
+$("capGrowth").onchange = e => { C.growth = +e.target.value; save(); };
+$("difficulty").onchange = e => { C.difficulty = e.target.value; save(); };
+$("signSponsor").onclick = () => { C.sponsor = $("sponsor").value; addNews("Подписан спонсор " + C.sponsor); render(); };
+$("vending").onclick = () => { if (C.cash < .25) return alert("Недостаточно средств."); C.cash -= .25; C.vending++; render(); };
+$("coffee").onclick = () => { if (C.cash < .4) return alert("Недостаточно средств."); C.cash -= .4; C.coffee++; render(); };
+$("hireCoach").onclick = () => { if (C.cash < 1 || C.coach >= 5) return alert("Недостаточно средств или максимальный уровень штаба."); C.cash--; C.coach++; render(); };
+$("chemistry").onclick = () => { C.chem = R(1, 5); render(); };
+$("firing").onchange = e => { C.firing = e.target.checked; save(); };
+$("scoutStrategy").onclick = () => { C.strategy = one(["Приоритет центрфорвардам", "Защитники с высоким IQ", "Скорость и катание", "Характер и командность"]); C.meetingReport = "Стратегия драфта: " + C.strategy; addNews(C.meetingReport); render(); };
+$("save").onclick = () => { save(); alert("Сохранено."); };
+$("menu").onclick = () => show("home");
+$("load").disabled = !localStorage.getItem(KEY);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
