@@ -406,7 +406,8 @@ function render() {
   $("table").innerHTML = [...C.table].sort((a, b) => b.pts - a.pts || b.gd - a.gd).map((t, i) =>
     `<tr><td>${i + 1}</td><td>${names[t.id][0]}${t.id === C.club ? " ★" : ""}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pts}</td><td>${t.gd}</td></tr>`
   ).join("");
-  $("tradeClub").innerHTML = names.map((x, i) => i === C.club ? "" : `<option value="${i}">${x[0]}</option>`).join("");
+$("tradeClub").innerHTML = names.map((x, i) => i === C.club ? "" : `<option value="${i}">${x[0]}</option>`).join("");
+renderTradeUI();
   renderTradeUI();
   $("tradeHistory").innerHTML = C.trades.slice(-10).map(x => `<p class="small">• ${esc(x)}</p>`).join("");
   $("ahlPlayer").innerHTML = C.roster.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
