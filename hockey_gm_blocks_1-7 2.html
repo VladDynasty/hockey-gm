@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Хоккейный Генеральный менеджер</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#d4af37;--gold2:#f0d77b;--muted:#9a9a9a;--line:#303030;--green:#73c991;--red:#e17b7b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#292313 0,#111 36%,var(--bg) 75%);color:#f5f2e9;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:16px 14px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 18px}.brand{display:flex;align-items:center;gap:10px}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px;background:linear-gradient(145deg,#292313,#101010)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}.brand b{font-size:14px;letter-spacing:1px}.season{color:var(--gold2);font-size:12px;border:1px solid #66521e;border-radius:20px;padding:7px 10px}
+h1{font-size:25px;line-height:1.15;margin:6px 0 5px}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}.muted{color:var(--muted)}.gold{color:var(--gold2)}.small{font-size:12px}.screen{display:none;animation:fade .18s ease}.screen.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{padding:20px;border:1px solid #57461d;border-radius:18px;background:linear-gradient(125deg,#2b2414,#171510 55%,#111);margin-bottom:14px}.hero p{color:#c7c0ad;margin:7px 0 15px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}.btn{border:1px solid #806723;background:linear-gradient(180deg,#e1c45d,#b38c25);color:#17130a;border-radius:11px;padding:11px 15px;font-weight:800}.btn.secondary{background:#202020;color:#eee;border-color:#444}.btn.ghost{background:transparent;color:var(--gold2);border-color:#5b4b22}.btn.full{width:100%}.btn:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{background:linear-gradient(150deg,#1b1b1b,#121212);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}.stat{font-size:22px;font-weight:850;margin-top:3px}.statlabel{font-size:11px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.divider{height:1px;background:var(--line);margin:11px 0}.pill{display:inline-block;border:1px solid #4d421f;color:var(--gold2);background:#262012;border-radius:30px;padding:4px 8px;font-size:10px}.clubgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.club{background:#171717;border:1px solid #333;border-radius:13px;padding:12px;text-align:left;color:#fff;min-height:80px}.club.selected{border-color:var(--gold);background:#282212}.crest{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid #766025;color:var(--gold2);border-radius:50%;font-weight:900;margin-right:8px}.club b{font-size:12px}.club small{display:block;color:var(--muted);margin:4px 0 0 43px}.bar{height:7px;background:#303030;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8f6c1d,var(--gold2));border-radius:8px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:rgba(12,12,12,.96);backdrop-filter:blur(16px);border-top:1px solid #38301d;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.nav button{background:transparent;border:0;color:#888;padding:6px 1px;border-radius:9px;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav button span{font-size:18px}.nav button.active{color:var(--gold2);background:#282212}.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;gap:10px;padding:10px;background:#191919;border:1px solid #2e2e2e;border-radius:11px}.avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#4a3a18,#242018);display:grid;place-items:center;color:var(--gold2);font-weight:900;flex-shrink:0}.itemmain{flex:1;min-width:0}.itemmain b{display:block;font-size:13px}.itemmain small{color:var(--muted);font-size:11px}.value{font-weight:800;color:var(--gold2);font-size:12px;text-align:right}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:9px 5px;border-bottom:1px solid #2e2e2e}.table th{color:var(--muted);font-weight:600}.table td:last-child,.table th:last-child{text-align:right}.notice{border-left:3px solid var(--gold);padding:9px 11px;background:#211d12;border-radius:0 9px 9px 0;color:#d7cfb9;font-size:12px;margin:10px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1;min-width:110px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select{background:#101010;color:#fff;border:1px solid #444;border-radius:9px;padding:11px}.hidden{display:none!important}.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:20;background:#282212;border:1px solid var(--gold);border-radius:10px;padding:10px 15px;color:#fff;display:none;max-width:90%;font-size:12px}.footer-note{text-align:center;color:#686868;font-size:10px;margin:18px 0}
+@media(min-width:600px){.clubgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.app{padding-top:22px}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="mark">HG</div><div><b>ХОККЕЙНЫЙ ГЕНМЕН</b><small>FRANCHISE MODE</small></div></div>
+ <div class="season" id="seasonBadge">2026/27 · СЕЗОН 1</div>
+</header>
+
+<!-- БЛОК 1: МЕНЮ И ВЫБОР КЛУБА -->
+<section class="screen active" id="home">
+ <div class="hero">
+  <div class="eyebrow">ТВОЯ ФРАНШИЗА. ТВОИ ПРАВИЛА.</div>
+  <h1>Построй хоккейную<br><span class="gold">династию.</span></h1>
+  <p>35 сезонов управления клубом. Драфт, обмены, финансы и борьба за Кубок.</p>
+  <div class="actions"><button class="btn" onclick="go('club')">Выбрать клуб</button><button class="btn secondary" onclick="toast('Сохранение текущей карьеры не затрагивается этим интерфейсом.')">Продолжить карьеру</button></div>
+ </div>
+ <div class="grid">
+  <div class="panel"><div class="statlabel">ЛИГИ</div><div class="stat">3</div><div class="small muted">NHL · AHL · ECHL</div></div>
+  <div class="panel"><div class="statlabel">КЛУБЫ</div><div class="stat">32</div><div class="small muted">Вымышленные команды</div></div>
+  <div class="panel"><div class="statlabel">ДЛИТЕЛЬНОСТЬ</div><div class="stat">35</div><div class="small muted">Сезонов карьеры</div></div>
+  <div class="panel"><div class="statlabel">ПОТОЛОК 2026/27</div><div class="stat">$104 млн</div><div class="small muted">Пол $77 млн</div></div>
+ </div>
+ <div class="panel"><h3>Последние новости лиги</h3><div class="item"><div class="avatar">★</div><div class="itemmain"><b>Новый сезон уже близко</b><small>Клубы готовят составы к старту чемпионата.</small></div><span class="pill">ЛИГА</span></div><div class="item"><div class="avatar">D</div><div class="itemmain"><b>Скауты изучают новый класс драфта</b><small>224 молодых игрока ожидают своих шансов.</small></div></div></div>
+ <div class="notice">Это единый визуальный макет экранов. Игровые расчёты и связь с существующим сохранением нужно подключить отдельно.</div>
+</section>
+
+<section class="screen" id="club">
+ <div class="eyebrow">БЛОК 1 · ВЫБОР ФРАНШИЗЫ</div><h1>Выбери свой клуб</h1><p class="muted small">32 вымышленные команды. Выбор здесь демонстрационный.</p>
+ <div class="field"><label>ПОИСК КЛУБА</label><input id="clubSearch" placeholder="Название клуба..." oninput="filterClubs()"></div>
+ <div class="clubgrid" id="clubs"></div>
+ <div class="panel" style="margin-top:12px"><div class="row"><b id="chosenClub">Северные Волки</b><span class="pill">СРЕДНИЙ РЫНОК</span></div><p class="small muted">Выбранный клуб станет центром твоей хоккейной империи.</p><button class="btn full" onclick="go('dashboard')">Продолжить с клубом</button></div>
+</section>
+
+<!-- БЛОК 2: УПРАВЛЕНИЕ КЛУБОМ -->
+<section class="screen" id="dashboard">
+ <div class="eyebrow">БЛОК 2 · ФРОНТ-ОФИС</div><h1>Панель клуба</h1><p class="muted small">Северные Волки · Главная команда</p>
+ <div class="grid three">
+  <div class="panel"><div class="statlabel">АТАКА</div><div class="stat">84</div><div class="bar"><i style="width:84%"></i></div></div>
+  <div class="panel"><div class="statlabel">ЗАЩИТА</div><div class="stat">79</div><div class="bar"><i style="width:79%"></i></div></div>
+  <div class="panel"><div class="statlabel">ВРАТАРИ</div><div class="stat">87</div><div class="bar"><i style="width:87%"></i></div></div>
+ </div>
+ <div class="panel"><div class="row"><h2>Состав первой команды</h2><span class="pill">23 ИГРОКА</span></div>
+  <div class="list">
+   <div class="item"><div class="avatar">LW</div><div class="itemmain"><b>Алексей Ветров</b><small>Левый край · 26 лет · 91 OVR</small></div><div class="value">$10.8 млн</div></div>
+   <div class="item"><div class="avatar">C</div><div class="itemmain"><b>Марк Орлов</b><small>Центр · 29 лет · 89 OVR</small></div><div class="value">$9.4 млн</div></div>
+   <div class="item"><div class="avatar">RW</div><div class="itemmain"><b>Даниил Лесков</b><small>Правый край · 24 года · 86 OVR</small></div><div class="value">$7.2 млн</div></div>
+   <div class="item"><div class="avatar">D</div><div class="itemmain"><b>Никита Соколов</b><small>Защитник · 27 лет · 88 OVR</small></div><div class="value">$8.1 млн</div></div>
+   <div class="item"><div class="avatar">G</div><div class="itemmain"><b>Илья Миронов</b><small>Вратарь · 25 лет · 90 OVR</small></div><div class="value">$6.5 млн</div></div>
+  </div>
+  <button class="btn secondary full" onclick="toast('Редактор звеньев будет подключён к игровой логике.')">Настроить звенья и тактику</button>
+ </div>
+ <div class="grid">
+  <div class="panel"><h3>Химия звеньев</h3><div class="stat">82%</div><div class="bar"><i style="width:82%"></i></div></div>
+  <div class="panel"><h3>Мораль команды</h3><div class="stat">Высокая</div><div class="small muted">Раздевалка стабильна</div></div>
+ </div>
+</section>
+
+<!-- БЛОК 3: ФИНАНСЫ -->
+<section class="screen" id="finance">
+ <div class="eyebrow">БЛОК 3 · ФИНАНСЫ И РУКОВОДСТВО</div><h1>Финансовый центр</h1><p class="muted small">Прогноз бюджета на сезон 2026/27</p>
+ <div class="grid">
+  <div class="panel"><div class="statlabel">ПОТОЛОК ЗАРПЛАТ</div><div class="stat">$104.0м</div></div>
+  <div class="panel"><div class="statlabel">НИЖНЯЯ ГРАНИЦА</div><div class="stat">$77.0м</div></div>
+  <div class="panel"><div class="statlabel">ФОНД ЗАРПЛАТ</div><div class="stat">$91.6м</div></div>
+  <div class="panel"><div class="statlabel">ДОСТУПНО</div><div class="stat gold">$12.4м</div></div>
+ </div>
+ <div class="panel"><h2>Доходы и расходы</h2>
+  <div class="row"><span class="small">Билеты и абонементы</span><b class="gold">$38.5м</b></div><div class="bar"><i style="width:78%"></i></div>
+  <div class="row" style="margin-top:12px"><span class="small">Спонсоры и медиа</span><b class="gold">$29.2м</b></div><div class="bar"><i style="width:61%"></i></div>
+  <div class="row" style="margin-top:12px"><span class="small">Зарплаты игроков</span><b>$91.6м</b></div><div class="bar"><i style="width:91%"></i></div>
+  <div class="row" style="margin-top:12px"><span class="small">Арена, персонал, поездки</span><b>$18.7м</b></div><div class="bar"><i style="width:38%"></i></div>
+ </div>
+ <div class="panel"><h2>Руководство</h2><div class="row"><span class="small">Терпение владельца</span><b class="gold">72 / 100</b></div><div class="bar"><i style="width:72%"></i></div><div class="notice">Результаты команды, финансовая дисциплина и ожидания болельщиков влияют на доверие владельца.</div></div>
+</section>
+
+<!-- БЛОК 4: СКАУТИНГ И ДРАФТ -->
+<section class="screen" id="draft">
+ <div class="eyebrow">БЛОК 4 · СКАУТИНГ И ДРАФТ</div><h1>Драфт-центр</h1><p class="muted small">Класс драфта · 224 проспекта · 7 раундов</p>
+ <div class="grid">
+  <div class="panel"><div class="statlabel">АМАТОРСКИЕ СКАУТЫ</div><div class="stat">20</div><small class="muted">Оценка молодых игроков</small></div>
+  <div class="panel"><div class="statlabel">ПРОФЕССИОНАЛЬНЫЕ</div><div class="stat">10</div><small class="muted">Изучение игроков лиги</small></div>
+ </div>
+ <div class="panel"><div class="row"><h2>Топ проспекты</h2><span class="pill">СКАУТИНГ</span></div><div class="list">
+  <div class="item"><div class="avatar">1</div><div class="itemmain"><b>Тимур Беляев</b><small>Центр · 18 лет · Потенциал: Franchise</small></div><div class="value">1-й раунд</div></div>
+  <div class="item"><div class="avatar">2</div><div class="itemmain"><b>Роман Климов</b><small>Защитник · 18 лет · Потенциал: Elite</small></div><div class="value">1-й раунд</div></div>
+  <div class="item"><div class="avatar">3</div><div class="itemmain"><b>Егор Данилов</b><small>Вратарь · 19 лет · Потенциал: Top-6</small></div><div class="value">2-й раунд</div></div>
+  <div class="item"><div class="avatar">4</div><div class="itemmain"><b>Максим Горин</b><small>Правый край · 18 лет · Потенциал: скрыт</small></div><div class="value">2-й раунд</div></div>
+ </div></div>
+ <div class="panel"><h2>Инструменты драфта</h2><div class="actions"><button class="btn secondary" onclick="toast('Откроется полный список 224 проспектов.')">Все проспекты</button><button class="btn" onclick="toast('Драфт начнётся в межсезонье.')">Перейти к драфту</button></div></div>
+</section>
+
+<!-- БЛОК 5: КАЛЕНДАРЬ И СЕЗОН -->
+<section class="screen" id="season">
+ <div class="eyebrow">БЛОК 5 · СЕЗОН</div><h1>Календарь и результаты</h1>
+ <div class="panel"><div class="row"><div><div class="statlabel">ТЕКУЩАЯ НЕДЕЛЯ</div><b>Октябрь 2026</b></div><span class="pill">РЕГУЛЯРНЫЙ СЕЗОН</span></div><div class="divider"></div>
+  <div class="row"><span class="muted small">ПН</span><span class="muted small">ВТ</span><span class="muted small">СР</span><span class="muted small">ЧТ</span><span class="muted small">ПТ</span><span class="muted small">СБ</span><span class="muted small">ВС</span></div>
+  <div class="grid three" style="margin-top:8px">
+   <div class="item">1</div><div class="item">2</div><div class="item">3</div><div class="item">4</div><div class="item">5</div><div class="item">6</div><div class="item">7</div><div class="item">8</div><div class="item">9</div><div class="item">10</div><div class="item">11</div><div class="item">12</div>
+  </div>
+ </div>
+ <div class="panel"><h2>Ближайшие матчи</h2><div class="item"><div class="avatar">VS</div><div class="itemmain"><b>Северные Волки — Полярные Медведи</b><small>Домашний матч · 8 октября</small></div><span class="pill">19:00</span></div><div class="item"><div class="avatar">VS</div><div class="itemmain"><b>Стальные Ястребы — Северные Волки</b><small>Выезд · 10 октября</small></div><span class="pill">20:00</span></div><button class="btn full" style="margin-top:10px" onclick="toast('Симуляция матчей подключается к игровому движку.')">Симулировать следующий матч</button></div>
+ <div class="panel"><h2>Турнирная таблица</h2><table class="table"><thead><tr><th>#</th><th>Клуб</th><th>И</th><th>О</th></tr></thead><tbody><tr><td>1</td><td>Полярные Медведи</td><td>4</td><td>8</td></tr><tr><td>2</td><td>Северные Волки</td><td>4</td><td>6</td></tr><tr><td>3</td><td>Стальные Ястребы</td><td>4</td><td>5</td></tr><tr><td>4</td><td>Ледяные Драконы</td><td>4</td><td>3</td></tr></tbody></table></div>
+</section>
+
+<!-- БЛОК 6: РЫНОК И ОБМЕНЫ -->
+<section class="screen" id="market">
+ <div class="eyebrow">БЛОК 6 · РЫНОК ИГРОКОВ</div><h1>Рынок игроков</h1>
+ <div class="grid">
+  <div class="panel"><div class="statlabel">СВОБОДНЫЕ АГЕНТЫ</div><div class="stat">48</div></div>
+  <div class="panel"><div class="statlabel">ДОСТУПНО ПОД ПОТОЛКОМ</div><div class="stat">$12.4м</div></div>
+ </div>
+ <div class="panel"><div class="row"><h2>Доступные игроки</h2><span class="pill">FREE AGENTS</span></div><div class="list">
+  <div class="item"><div class="avatar">C</div><div class="itemmain"><b>Артём Волков</b><small>Центр · 30 лет · 87 OVR</small></div><div class="value">$8.5м</div></div>
+  <div class="item"><div class="avatar">D</div><div class="itemmain"><b>Павел Громов</b><small>Защитник · 28 лет · 84 OVR</small></div><div class="value">$6.2м</div></div>
+  <div class="item"><div class="avatar">G</div><div class="itemmain"><b>Сергей Лапин</b><small>Вратарь · 32 года · 82 OVR</small></div><div class="value">$4.1м</div></div>
+ </div></div>
+ <div class="panel"><h2>Переговоры и обмены</h2><div class="field"><label>ИГРОК / КЛУБ ДЛЯ ОБМЕНА</label><input id="tradeTarget" placeholder="Введите имя игрока или клуба"></div><div class="field"><label>ВАШЕ ПРЕДЛОЖЕНИЕ</label><select id="tradeOffer"><option>Выбор в драфте</option><option>Игрок основного состава</option><option>Проспект + выбор</option><option>Денежная компенсация</option></select></div><button class="btn full" onclick="toast('Предложение подготовлено в макете. Реальный расчёт обмена требует подключения движка.')">Подготовить предложение</button></div>
+</section>
+
+<!-- БЛОК 7: ФАРМ-КЛУБЫ -->
+<section class="screen" id="farm">
+ <div class="eyebrow">БЛОК 7 · СИСТЕМА РАЗВИТИЯ</div><h1>Фарм-клубы</h1><p class="muted small">Развивай молодёжь и готовь резерв для главной команды.</p>
+ <div class="panel"><div class="row"><div><span class="pill">AHL</span><h2 style="margin:8px 0 2px">Северные Волки — Резерв</h2><small class="muted">Основной фарм-клуб</small></div><div class="crest">A</div></div><div class="grid three"><div><div class="stat">76</div><small class="muted">Атака</small></div><div><div class="stat">73</div><small class="muted">Защита</small></div><div><div class="stat">78</div><small class="muted">Вратари</small></div></div></div>
+ <div class="panel"><div class="row"><div><span class="pill">ECHL</span><h2 style="margin:8px 0 2px">Ледяные Барсы</h2><small class="muted">Партнёрский клуб</small></div><div class="crest">E</div></div><p class="small muted">Стоимость партнёрства: $0.8 млн в год</p><p class="small">Доступно для развития: 6 игроков</p></div>
+ <div class="panel"><h2>Молодые игроки</h2><div class="list">
+  <div class="item"><div class="avatar">19</div><div class="itemmain"><b>Кирилл Зорин</b><small>Центр · 19 лет · 72 OVR · Потенциал Elite</small></div><span class="pill">AHL</span></div>
+  <div class="item"><div class="avatar">21</div><div class="itemmain"><b>Михаил Руденко</b><small>Защитник · 21 год · 74 OVR · Потенциал Top-6</small></div><span class="pill">AHL</span></div>
+  <div class="item"><div class="avatar">18</div><div class="itemmain"><b>Антон Серов</b><small>Правый край · 18 лет · 66 OVR · Потенциал Elite</small></div><span class="pill">ECHL</span></div>
+ </div><button class="btn secondary full" style="margin-top:10px" onclick="toast('Управление перемещениями игроков будет подключено к составу.')">Управлять перемещениями</button></div>
+</section>
+
+<div class="footer-note">HOCKEY GENERAL MANAGER · OFFLINE-FIRST INTERFACE · BUILD UI 1.0</div>
+</div>
+
+<nav class="nav" id="nav">
+ <button class="active" data-page="home"><span>⌂</span>Меню</button>
+ <button data-page="dashboard"><span>♜</span>Клуб</button>
+ <button data-page="finance"><span>＄</span>Финансы</button>
+ <button data-page="draft"><span>♙</span>Драфт</button>
+ <button data-page="season"><span>▦</span>Сезон</button>
+ <button data-page="market"><span>⇄</span>Рынок</button>
+ <button data-page="farm"><span>⌁</span>Фарм</button>
+</nav>
+<script>
+const clubNames=["Северные Волки","Полярные Медведи","Стальные Ястребы","Ледяные Драконы","Горные Титаны","Ночные Рыси","Золотые Орлы","Грозовые Бизоны","Арктические Лисы","Красные Факелы","Серебряные Киты","Чёрные Вороны","Снежные Барсы","Железные Кони","Северные Штормы","Медные Волки","Лесные Лоси","Ледяные Клинки","Городские Львы","Дикие Мустанги","Белые Фантомы","Стальные Кобры","Синие Кометы","Огненные Соколы","Тихоокеанские Кракен","Пустынные Скорпионы","Королевские Рыцари","Бурые Медведи","Грозовые Молнии","Алмазные Акулы","Зимние Совы","Чёрные Пантеры"];
+let selectedClub=clubNames[0];
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});try{localStorage.setItem('hgm_ui_last_screen',id)}catch(e){}}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
+function drawClubs(filter=''){const host=document.getElementById('clubs');host.innerHTML='';clubNames.filter(n=>n.toLowerCase().includes(filter.toLowerCase())).forEach((n,i)=>{const b=document.createElement('button');b.className='club'+(selectedClub===n?' selected':'');b.innerHTML='<span class="crest">'+(i+1)+'</span><b>'+n+'</b><small>'+(['Большой','Средний','Малый'][i%3])+' рынок</small>';b.onclick=()=>{selectedClub=n;document.getElementById('chosenClub').textContent=n;drawClubs(document.getElementById('clubSearch').value)};host.appendChild(b)})}
+function filterClubs(){drawClubs(document.getElementById('clubSearch').value)}
+drawClubs();
+document.getElementById('seasonBadge').textContent='2026/27 · СЕЗОН 1';
+</script>
+</body>
+</html>
