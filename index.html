@@ -1,74 +1,415 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><link rel="manifest" href="./manifest.json"><title>Хоккейный Генеральный менеджер</title><style>
-:root{--g:#d4af37;--bg:#090909;--p:#171717;--line:#393939}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292313,#090909 55%);color:#f5f0e5;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;background:#090909ee;border-bottom:1px solid #55451e;padding:14px;z-index:5}.brand{color:var(--g);letter-spacing:3px;font-size:10px}.brandtitle{font-weight:900;font-size:19px;margin-top:4px}main{max-width:1050px;margin:auto;padding:12px}.panel{background:linear-gradient(145deg,#1b1b1b,#101010);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}h2{font-size:17px;color:var(--g);margin:0 0 12px}p{line-height:1.45;color:#d0cabc}.small{font-size:11px;color:#aaa}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px}.stat{background:#222;border:1px solid #383838;border-radius:8px;padding:10px}.stat b{display:block;color:var(--g);font-size:18px;margin-top:4px}button,select,input{background:#252525;color:#fff;border:1px solid #665526;border-radius:8px;padding:9px;font:inherit;max-width:100%}button{cursor:pointer}button:disabled{opacity:.4}button.primary{background:var(--g);color:#111;font-weight:800}.actions{display:flex;flex-wrap:wrap;gap:7px}nav{display:flex;gap:6px;overflow:auto;position:sticky;top:62px;background:#090909;padding:8px 0;z-index:4}nav button{white-space:nowrap;font-size:12px}nav button.active{background:var(--g);color:#111}.hidden{display:none!important}.club{width:100%;text-align:left;background:#171717}.club.sel{border-color:var(--g)}.club strong,.club span{display:block}.club span{font-size:11px;color:#aaa}.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #333}.rating{color:var(--g);font-weight:bold}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:7px;border-bottom:1px solid #333}th{color:var(--g)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.prospect{background:#202020;border:1px solid #544723;border-radius:9px;padding:10px}.prospect b{color:var(--g)}.notice{border-left:3px solid var(--g);background:#211d12;padding:9px;margin:8px 0}.screen{min-height:180px}.scroll{overflow:auto;max-height:65vh}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.day{min-height:45px;background:#222;border:1px solid #383838;border-radius:5px;padding:4px;font-size:10px}.day b{display:block;color:var(--g)}footer{text-align:center;color:#777;padding:20px;font-size:10px}@media(max-width:520px){.brandtitle{font-size:16px}.row{grid-template-columns:minmax(0,1fr) auto}.row .third{grid-column:1/-1}}
-</style></head><body><header><div class="brand">DYNASTY SPORTS SIMULATION</div><div class="brandtitle">ХОККЕЙНЫЙ ГЕНЕРАЛЬНЫЙ МЕНЕДЖЕР</div></header><main>
-<section id="home"><div class="panel"><h2>Построй хоккейную династию</h2><p>35 сезонов · 32 клуба · драфт · обмены · финансы · офлайн</p><div class="actions"><button class="primary" id="new">Новая карьера</button><button id="load">Продолжить</button><button id="export">Экспорт сохранения</button><button id="import">Импорт сохранения</button><input id="file" type="file" accept=".json,application/json" hidden></div><p class="small" id="saveLabel">Локальное сохранение на этом устройстве.</p><div class="notice">Перед созданием новой карьеры текущая автоматически архивируется. Регулярно экспортируй сохранение в приложение «Файлы».</div></div><div class="panel"><div class="grid"><div class="stat">Клубы<b>32</b></div><div class="stat">Драфт<b>224 игрока</b></div><div class="stat">Скауты<b>20 + 10</b></div><div class="stat">Сезоны<b>35</b></div></div></div></section>
-<section id="setup" class="hidden"><div class="panel"><h2>Выбери клуб</h2><select id="market"><option>Все</option><option>Крупный</option><option>Средний</option><option>Малый</option></select><div id="clubs" class="grid"></div><div class="actions"><button id="cancel">Назад</button><button class="primary" id="start" disabled>Начать карьеру</button></div></div></section>
-<section id="game" class="hidden"><div class="panel"><div class="brand" id="season"></div><h2 id="clubName"></h2><div class="grid" id="summary"></div></div><nav id="nav"><button data="overview" class="active">Обзор</button><button data="roster">Состав</button><button data="schedule">Матчи</button><button data="standings">Таблица</button><button data="trade">Обмены</button><button data="draft">Драфт</button><button data="scouting">Скауты</button><button data="free">Свободные</button><button data="farm">AHL/ECHL</button><button data="finance">Финансы</button><button data="staff">Штаб</button><button data="news">Новости</button><button data="calendar">Календарь</button><button data="history">История</button></nav>
-<section id="overview" class="screen"><div class="cols"><div class="panel"><h2>Франшиза</h2><div id="overviewText"></div></div><div class="panel"><h2>Сезон</h2><p id="next"></p><div class="actions"><button class="primary" id="play">Следующий матч</button><button id="playAll">До конца сезона</button><button id="meeting">Совещание скаутов</button></div></div></div><div class="panel"><h2>События</h2><div id="feed"></div></div></section>
-<section id="roster" class="screen hidden"><div class="panel"><h2>Состав и контракты</h2><div id="players"></div></div></section><section id="schedule" class="screen hidden"><div class="panel"><h2>Расписание</h2><div id="games"></div></div></section><section id="standings" class="screen hidden"><div class="panel"><h2>Турнирная таблица</h2><div class="scroll"><table><thead><tr><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>П</th><th>О</th><th>РШ</th></tr></thead><tbody id="table"></tbody></table></div></div></section>
-<section id="trade" class="screen hidden"><div class="panel"><h2>Обмены</h2><p>Упрощённая оценка предложения по рейтингу игрока и ценности пика.</p><div class="actions"><select id="tradeClub"></select><select id="tradePlayer"></select><select id="tradePick"></select><button class="primary" id="makeTrade">Предложить обмен</button></div><div id="tradeResult" class="notice"></div><div id="tradeHistory"></div></div></section>
-<section id="draft" class="screen hidden"><div class="panel"><h2>Драфт · 7 раундов / 224 выбора</h2><div id="draftSummary" class="grid"></div><div class="actions"><button id="interview">Собеседования</button><button id="combine">Комбайн</button><button class="primary" id="pick">Следующий выбор</button><button id="draftAuto">Симулировать остаток</button></div><div id="draftResult" class="notice"></div><div id="prospects" class="cards"></div></div></section>
-<section id="scouting" class="screen hidden"><div class="panel"><h2>Скаутский отдел</h2><div class="grid"><div class="stat">Любительские<b>20</b></div><div class="stat">Профессиональные<b>10</b></div><div class="stat">Совещания<b id="meetCount">0</b></div></div><p>WHL, OHL, QMJHL, США, Швеция, Финляндия, КХЛ и Европа.</p><button id="scoutStrategy">Сформировать стратегию</button><div id="scoutReport"></div></div></section>
-<section id="free" class="screen hidden"><div class="panel"><h2>Свободные агенты</h2><select id="league"><option>Все</option><option>Европа</option><option>NHL</option><option>AHL</option><option>ECHL</option><option>Nordic</option><option>КХЛ</option></select><div id="faList"></div></div></section>
-<section id="farm" class="screen hidden"><div class="cols"><div class="panel"><h2>AHL</h2><p id="ahlInfo"></p><select id="ahlPlayer"></select><div class="actions"><button id="sendAHL">Отправить</button><button id="recallAHL">Вызвать</button></div></div><div class="panel"><h2>ECHL-партнёр</h2><p id="echlInfo"></p><button id="buyECHL">Подписать за $0,3–1,5 млн</button></div></div></section>
-<section id="finance" class="screen hidden"><div class="panel"><h2>Финансы</h2><div id="finStats" class="grid"></div><div class="grid"><label>Цена билета<input id="ticket" type="number" min="20" max="300"></label><label>Цена мерча<input id="merch" type="number" min="5" max="250"></label><label>Рост потолка<select id="capGrowth"><option value="1">+$1 млн</option><option value="4">+$4 млн</option><option value="9">+$9 млн</option></select></label><label>Сложность<select id="difficulty"><option>Лёгкая</option><option selected>Средняя</option><option>Сложная</option></select></label></div><h3>Спонсор</h3><select id="sponsor"><option>NorthStar Telecom</option><option>Polar Energy</option><option>Dynasty Bank</option><option>IceLine Motors</option><option>Summit Airlines</option></select><button id="signSponsor">Подписать</button><h3>Арена</h3><button id="vending">Вендинг $0,25 млн</button> <button id="coffee">Кофе $0,4 млн</button><p id="finDetail"></p></div></section>
-<section id="staff" class="screen hidden"><div class="panel"><h2>Тренеры и управление</h2><p id="staffInfo"></p><button id="hireCoach">Нанять тренера</button> <button id="chemistry">Настроить химию</button><p id="chemText"></p><label><input id="firing" type="checkbox" checked> Разрешить увольнение менеджера</label></div></section>
-<section id="news" class="screen hidden"><div class="panel"><h2>Новости</h2><div id="newsList"></div></div></section><section id="calendar" class="screen hidden"><div class="panel"><h2>Календарь сезона</h2><div id="calendar-root"></div></div></section><section id="history" class="screen hidden"><div class="panel"><h2>История франшизы</h2><div id="historyList"></div><button id="save">Сохранить</button> <button id="menu">В меню</button></div></section></section>
-<footer>OFFLINE PWA · BUILD 2.0</footer></main>
-<script>
 "use strict";
-const $=id=>document.getElementById(id),R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,one=a=>a[R(0,a.length-1)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),money=n=>"$"+Number(n||0).toFixed(2)+" млн";
-const KEY="hgm_save",BACK="hgm_backup_v2",names=[["Монреальские Факелы","Крупный",88,86,84],["Нью-Йоркские Империалы","Крупный",91,85,87],["Торонто Арсенал","Крупный",89,82,83],["Лос-Анджелес Кометы","Крупный",86,88,85],["Чикаго Волки","Крупный",84,87,86],["Бостонские Стражи","Крупный",87,90,88],["Детройт Моторс","Крупный",85,84,82],["Ванкуверские Штормы","Крупный",86,83,85],["Филадельфия Фантомы","Крупный",83,88,84],["Даллас Бизоны","Крупный",88,84,86],["Сиэтл Кракены","Крупный",82,85,83],["Миннесота Лоси","Крупный",84,87,88],["Колорадо Саммиты","Средний",90,86,87],["Тампа-Бэй Гром","Средний",88,83,89],["Эдмонтон Нефтяники","Средний",91,80,82],["Калгари Пламя","Средний",83,85,84],["Оттава Стражи","Средний",82,84,83],["Баффало Бизоны","Средний",81,82,84],["Нэшвилл Ритм","Средний",84,88,86],["Каролина Ураганы","Средний",86,89,85],["Вегас Золото","Средний",89,86,88],["Вашингтон Капитаны","Средний",85,84,83],["Анахайм Волны","Малый",78,80,79],["Аризона Скорпионы","Малый",76,78,80],["Коламбус Синие","Малый",79,82,78],["Сан-Хосе Акулы","Малый",80,77,79],["Виннипег Джетстрим","Малый",82,85,86],["Нью-Джерси Дьяволы","Малый",84,81,82],["Айлендс Харбор","Малый",80,86,87],["Флорида Пантеры","Малый",87,82,85],["Сент-Луис Блюзмены","Малый",83,84,81],["Портленд Пионеры","Малый",77,79,78]];
-const fn=["Александр","Максим","Даниил","Илья","Матвей","Никита","Артём","Михаил","Егор","Лев","Иван","Тимур","Кирилл","Роман","Оливер","Лукас","Элиас","Ноа"],ln=["Соколов","Морозов","Волков","Лебедев","Козлов","Новиков","Орлов","Петров","Зайцев","Фёдоров","Белов","Громов","Смирнов","Крылов","Линд","Берг","Ларссон"],bad=["Плохой партнёр","Играет на себя","Одержим статистикой","Слабая дисциплина","Конфликтует с тренером","Не любит давление","Вредные привычки","Не командный игрок","Недоволен ролью","Плохо переносит переезды"],good=["Лидер раздевалки","Командный игрок","Профессионал","Сильный характер","Работяга","Наставник молодых","Дисциплинированный","Хладнокровный"],leagues=["Европа","NHL","AHL","ECHL","Nordic","КХЛ"],pos=["Нападающий","Защитник","Вратарь"];
-let C=null,chosen=0,allBusy=false;
-function player(age=R(18,34),rating=R(55,88)){return{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2),name:one(fn)+" "+one(ln),age,pos:one(pos),rating,ceiling:clamp(rating+R(2,20),45,99),salary:+(rating/100*10).toFixed(2),years:R(1,5),agent:R(1,5),trait:Math.random()<.3?one(bad):one(good),league:one(leagues),height:R(168,202),speed:one(["E","D","C","B","A","A+"]),strength:one(["E","D","C","B","A","A+"]),iq:one(["E","D","C","B","A","A+"]),shot:one(["E","D","C","B","A","A+"]),skill:one(["E","D","C","B","A","A+"]),games:0,points:0,injury:0}}
-function draftClass(){let r=Math.random(),type=r<.035?"super":r<.16?"risk":"balanced",players=[];for(let i=1;i<=224;i++){let rating=type==="super"?(i===1?94:i<=6?R(82,89):R(54,79)):i<=5?R(82,88):R(53,80),p=player(18,rating);p.rank=i;p.potential=rating>=82?"Элитный":rating>=75?"Топ-6":rating>=67?"Топ-9":"Ролевой";p.hiddenBust=type==="risk"&&i<=5?Math.random()<.8:Math.random()<.05;p.combine={speed:R(1,600),bike:R(1,600),lungs:R(1,600),strength:R(1,600)};p.taken=false;players.push(p)}return{type,players,pick:0,interviews:false,combined:false}}
-const yr=()=>{let y=2026+C.season;return y+"/"+String(y+1).slice(2)},payroll=()=>C.roster.reduce((s,p)=>s+(+p.salary||0),0);
-function addNews(t){C.news.unshift({year:yr(),text:t});C.log.unshift(t);C.news=C.news.slice(0,80);C.log=C.log.slice(0,15)}
-function valid(x){return x&&Number.isInteger(x.club)&&x.club>=0&&x.club<32&&Array.isArray(x.roster)&&Array.isArray(x.schedule)}
-function normalize(x){if(!valid(x))throw Error("Формат сохранения не распознан");x.version=2;x.ahl=Array.isArray(x.ahl)?x.ahl:[];x.free=Array.isArray(x.free)?x.free:[];x.news=Array.isArray(x.news)?x.news:[];x.log=Array.isArray(x.log)?x.log:[];x.history=Array.isArray(x.history)?x.history:[];x.trades=Array.isArray(x.trades)?x.trades:[];x.picks=Array.isArray(x.picks)?x.picks:[];x.table=Array.isArray(x.table)&&x.table.length===32?x.table:names.map((_,id)=>({id,gp:0,w:0,l:0,pts:0,gd:0}));x.echl=x.echl||null;x.cash=Number.isFinite(+x.cash)?+x.cash:5;x.season=clamp(+x.season||0,0,34);x.cap=+x.cap||104;x.floor=+x.floor||77;x.growth=+x.growth||4;x.ticket=+x.ticket||95;x.merch=+x.merch||45;x.coach=+x.coach||3;x.chem=+x.chem||0;x.pressure=+x.pressure||50;x.firing=x.firing!==false;x.played=+x.played||0;x.wins=+x.wins||0;x.losses=+x.losses||0;x.points=+x.points||0;x.draft=x.draft&&Array.isArray(x.draft.players)?x.draft:draftClass();x.deadline=!!x.deadline;x.gf=+x.gf||0;x.ga=+x.ga||0;x.meetings=+x.meetings||0;x.difficulty=x.difficulty||"Средняя";return x}
-function backup(){try{let raw=localStorage.getItem(KEY);if(raw){localStorage.setItem(BACK,raw);let arr=JSON.parse(localStorage.getItem("hgm_backups")||"[]");arr.unshift({date:new Date().toISOString(),data:raw});localStorage.setItem("hgm_backups",JSON.stringify(arr.slice(0,5)))}}catch(e){console.warn(e)}}
-function save(){if(!C)return;try{backup();localStorage.setItem(KEY,JSON.stringify(C));$("saveLabel").textContent="Сохранено локально · "+yr()}catch(e){alert("Не удалось сохранить: возможно, закончилась память браузера.")}}
-function load(){try{let raw=localStorage.getItem(KEY);if(!raw)return false;C=normalize(JSON.parse(raw));return true}catch(e){console.error(e);return false}}
-function schedule(){C.played=0;C.wins=0;C.losses=0;C.points=0;C.gf=0;C.ga=0;C.schedule=[];C.table=names.map((_,id)=>({id,gp:0,w:0,l:0,pts:0,gd:0}));for(let i=0;i<64;i++)C.schedule.push({opp:(C.club+1+i*7)%32,home:i%2===0,done:false,score:null})}
-function newCareer(id){if(C)backup();let s=names[id],roster=Array.from({length:23},(_,i)=>player(R(21,34),clamp((i<12?s[2]:i<20?s[3]:s[4])+R(-12,8),55,94)));roster.forEach((p,i)=>{p.pos=i<12?"Нападающий":i<20?"Защитник":"Вратарь";p.salary=+(p.rating/100*10.4*R(80,120)/100).toFixed(2)});C={version:2,club:id,season:0,cap:104,floor:77,growth:4,roster,ahl:[],echl:null,free:Array.from({length:80},()=>player(R(19,40),R(40,90))),cash:s[1]==="Крупный"?18:s[1]==="Средний"?12:7,ticket:95,merch:45,sponsor:"",vending:0,coffee:0,coach:3,chem:0,pressure:50,lossYears:0,firing:true,played:0,wins:0,losses:0,points:0,schedule:[],table:[],draft:draftClass(),picks:Array.from({length:7},(_,i)=>({round:i+1})),history:[],news:[],log:[],meetings:0,meetingReport:"",interviews:[],trades:[],deadline:false,difficulty:"Средняя",gf:0,ga:0};schedule();addNews("Владелец назначил нового генерального менеджера.");save();show("game");render()}
-function show(id){["home","setup","game"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function renderClubs(){let f=$("market").value;$("clubs").innerHTML=names.map((c,i)=>f!=="Все"&&c[1]!==f?"":`<button class="club ${i===chosen?"sel":""}" data-id="${i}"><strong>${c[0]}</strong><span>${c[1]} рынок · А ${c[2]} / З ${c[3]} / В ${c[4]}</span></button>`).join("")}
-function play(){let m=C.schedule.find(x=>!x.done);if(!m)return false;let a=names[C.club],b=names[m.opp],avg=C.roster.reduce((s,p)=>s+p.rating,0)/Math.max(1,C.roster.length),boost=avg-75+C.chem,p=(a[2]+a[3]+a[4])/3+boost*.35+R(-12,12),q=(b[2]+b[3]+b[4])/3+R(-12,12),x=Math.max(0,Math.round(2.5+(p-q)/13+Math.random()*2)),y=Math.max(0,Math.round(2.4+(q-p)/13+Math.random()*2));if(x===y){if(Math.random()<.5)x++;else y++}m.done=true;m.score=[x,y];C.played++;C.gf+=x;C.ga+=y;let win=x>y;if(win){C.wins++;C.points+=2;C.cash+=.18}else{C.losses++;C.cash+=.13}let st=C.table[C.club],ot=C.table[m.opp];st.gp++;ot.gp++;st.gd+=x-y;ot.gd+=y-x;if(win){st.w++;st.pts+=2;ot.l++}else{st.l++;ot.w++;ot.pts+=2}C.roster.forEach(p=>{if(p.injury>0)p.injury--;else if(Math.random()<.025){p.injury=R(2,8);addNews(p.name+" получил травму на "+p.injury+" недель.")}});if(C.played===20)meeting("Совещание после 20 матчей");if(C.played===42&&!C.deadline){C.deadline=true;meeting("Совещание перед дедлайном")}addNews(`${a[0]} ${x}:${y} ${b[0]} — ${win?"победа":"поражение"}`);if(C.played===64)finish();return true}
-function meeting(label){C.meetings++;C.meetingReport=label+": "+["WHL: обратить внимание на катание форвардов.","OHL: защитник с высоким хоккейным IQ недооценён.","QMJHL: риск по дисциплине у проспекта.","США: комбайн покажет скорость и выносливость.","Швеция и Финляндия: несколько техничных игроков.","КХЛ и Европа: часть игроков может пропустить комбайн."].sort(()=>Math.random()-.5).slice(0,4).join(" ");addNews(C.meetingReport)}
-function finish(){let base=names[C.club][1]==="Крупный"?18:names[C.club][1]==="Средний"?13:9,revenue=C.wins/64*9+(C.sponsor?1.5:0)+C.vending*.12+C.coffee*.18+(C.ticket-95)*.025+(C.merch-45)*.012+base*.55,expense=payroll()+C.coach*.6+(C.echl?.cost||0)+base,profit=revenue-expense;C.cash+=profit;C.lossYears=profit<0?C.lossYears+1:0;C.history.unshift({year:yr(),wins:C.wins,losses:C.losses,points:C.points,profit,cash:C.cash});C.pressure=clamp(C.pressure+(C.wins<28?15:C.wins>42?-10:0)+(profit<0?8:-4),0,100);addNews(`Итог сезона: ${C.wins}–${C.losses}, ${C.points} очков. Финансовый результат ${money(profit)}.`);if(C.firing&&C.pressure>=90)addNews("Владелец рассматривает увольнение генерального менеджера.");if(C.season<34){C.season++;C.cap=Math.min(180,C.cap+C.growth);C.floor=Math.min(C.cap-5,C.floor+C.growth*.72);C.roster.forEach(p=>{p.age++;let d=p.age<=23?R(1,4):p.age<=27?R(0,3):p.age<=31?R(-1,2):p.age<=35?R(-2,0):-R(1,4);p.rating=clamp(p.rating+d-(p.hiddenBust?R(1,3):0),40,99);p.years=Math.max(0,p.years-1)});C.draft=draftClass();C.deadline=false;schedule()}else addNews("Завершена последняя кампания династии: сезон 2060/61.")}
-function draftPick(){let d=C.draft;if(d.pick>=224)return;let n=d.pick+1,p=d.players.filter(x=>!x.taken).sort((a,b)=>b.rating-a.rating)[0];if(!p)return;p.taken=true;if((n-1)%32===C.club){p.salary=.95;p.years=3;C.roster.push(p);$("draftResult").textContent=`Выбор №${n}: ${p.name}, ${p.potential}. Игрок добавлен в систему клуба.`;addNews("На драфте выбран "+p.name)}d.pick++;renderDraft();save()}
-function renderDraft(){let d=C.draft;$("draftSummary").innerHTML=[["Класс",d.type==="super"?"Суперзвезда + элита":d.type==="risk"?"Рискованный":"Сбалансированный"],["Выборы",d.pick+"/224"],["Раунд",Math.min(7,Math.floor(d.pick/32)+1)],["Интервью",d.interviews?"Да":"Нет"]].map(x=>`<div class="stat">${x[0]}<b style="font-size:14px">${x[1]}</b></div>`).join("");$("prospects").innerHTML=d.players.filter(p=>!p.taken).slice(0,12).map(p=>`<div class="prospect"><b>#${p.rank} ${p.name}</b><p class="small">${p.pos} · ${p.league} · ${p.age} лет</p><p>Потенциал: ${p.potential}</p><p class="small">Скорость ${p.combine.speed}/600 · Велотренажёр ${p.combine.bike}/600 · Лёгкие ${p.combine.lungs}/600 · Сила ${p.combine.strength}/600</p></div>`).join("")}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderFA(){let f=C.free.filter(p=>$("league").value==="Все"||p.league===$("league").value);$("faList").innerHTML=f.slice(0,50).map(p=>`<div class="row"><div><b>${esc(p.name)}</b><div class="small">${p.league} · ${p.age} лет · ${p.trait} · агент ${p.agent}★</div></div><span class="rating">${p.rating}</span><button data-sign="${p.id}">Подписать</button></div>`).join("")||"Нет доступных игроков."}
-function renderCalendar(){let months=["Сентябрь","Октябрь","Ноябрь","Декабрь","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август"],html="";months.forEach((m,i)=>{let y=2026+C.season+(i>=4?1:0),mo=(i+8)%12,n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7;html+=`<div class="panel"><h3>${m} ${y}</h3><div class="calendar">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x=>`<div class="small">${x}</div>`).join("")}${Array(off).fill("<div></div>").join("")}${Array.from({length:n},(_,d)=>{let day=d+1,e=(i===0&&day===15)?"Старт сезона":(i===3&&day===1)?"Открытие рынка":(i===6&&day===1)?"Дедлайн":(i===7&&day===11)?"Плей-офф":(i===7&&day===10)?"Финиш регулярки":"";return `<div class="day"><b>${day}</b>${e}</div>`}).join("")}</div></div>`});$("calendar-root").innerHTML=html}
-function render(){if(!C)return;let c=names[C.club],m=C.schedule.find(x=>!x.done);$("season").textContent="СЕЗОН "+yr();$("clubName").textContent=c[0];$("summary").innerHTML=[["Победы",C.wins],["Очки",C.points],["Баланс",money(C.cash)],["Потолок",money(C.cap)],["Зарплаты",money(payroll())],["Матчи",C.played+"/64"]].map(x=>`<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");$("overviewText").innerHTML=`<p>Рынок ${c[1]} · Атака ${c[2]} / Защита ${c[3]} / Вратари ${c[4]}</p><p>Давление владельца ${C.pressure}/100</p><p>Состав ${C.roster.length} · AHL ${C.ahl.length} · Пики ${C.picks.length}</p>`;$("next").textContent=m?`${m.home?"Дома":"В гостях"} против ${names[m.opp][0]}`:"Сезон завершён";$("play").disabled=!m;$("playAll").disabled=!m;$("feed").innerHTML=C.log.map(x=>`<p class="small">• ${esc(x)}</p>`).join("");$("players").innerHTML=C.roster.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><div class="small">${p.pos} · ${p.age} лет · ${p.trait} · агент ${p.agent}★ ${p.injury?"· травма "+p.injury+" нед.":""}</div><div class="small">Скорость ${p.speed} · Сила ${p.strength} · IQ ${p.iq} · Бросок ${p.shot} · Техника ${p.skill}</div></div><span class="rating">${p.rating}</span><span class="small third">${money(p.salary)} / ${p.years} г.</span></div>`).join("");$("games").innerHTML=C.schedule.map((g,i)=>`<div class="row"><div>${i+1}. ${g.home?"Дома":"В гостях"} · ${names[g.opp][0]}</div><span class="rating">${g.done?g.score.join(":"):"—"}</span><span class="small third">${g.done?"Сыгран":"Ожидает"}</span></div>`).join("");$("table").innerHTML=[...C.table].sort((a,b)=>b.pts-a.pts||b.gd-a.gd).map((t,i)=>`<tr><td>${i+1}</td><td>${names[t.id][0]}${t.id===C.club?" ★":""}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pts}</td><td>${t.gd}</td></tr>`).join("");$("tradeClub").innerHTML=names.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");$("tradePlayer").innerHTML=C.roster.map(p=>`<option value="${p.id}">${p.name} (${p.rating})</option>`).join("");$("tradePick").innerHTML='<option value="">Без пика</option>'+C.picks.map((p,i)=>`<option value="${i}">${p.round} раунд</option>`).join("");$("tradeHistory").innerHTML=C.trades.slice(-10).map(x=>`<p class="small">${esc(x)}</p>`).join("");$("ahlPlayer").innerHTML=C.roster.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");$("ahlInfo").textContent="В системе AHL: "+C.ahl.map(p=>p.name).join(", ");$("echlInfo").textContent=C.echl?`Партнёр подписан, цена ${money(C.echl.cost)}, игроков ${C.echl.players.length}`:"Партнёр не подписан.";$("finStats").innerHTML=[["Баланс",money(C.cash)],["Зарплаты",money(payroll())],["Потолок",money(C.cap)],["Нижний лимит",money(C.floor)]].map(x=>`<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");$("ticket").value=C.ticket;$("merch").value=C.merch;$("capGrowth").value=C.growth;$("difficulty").value=C.difficulty||"Средняя";$("finDetail").textContent=`Билеты ${C.ticket}$ · мерч ${C.merch}$ · вендинг ${C.vending} · кофе ${C.coffee} · спонсор ${C.sponsor||"нет"}.`;$("staffInfo").textContent=`Тренерский штаб: ${C.coach}★ · химия: ${C.chem} · давление: ${C.pressure}/100.`;$("chemText").textContent="Химия звеньев влияет на силу команды.";$("firing").checked=C.firing;$("meetCount").textContent=C.meetings;$("scoutReport").textContent=C.meetingReport;$("newsList").innerHTML=C.news.map(n=>`<p><span class="small">${n.year}</span> ${esc(n.text)}</p>`).join("");$("historyList").innerHTML=C.history.map(h=>`<p>${h.year}: ${h.wins}–${h.losses}, ${h.points} очков · результат ${money(h.profit)} · баланс ${money(h.cash)}</p>`).join("")||"История появится после сезона.";renderDraft();renderCalendar();save()}
-function exportSave(){let raw=localStorage.getItem(KEY);if(!raw&&C)raw=JSON.stringify(C);if(!raw)return alert("Нет сохранения.");let a=document.createElement("a"),u=URL.createObjectURL(new Blob([raw],{type:"application/json"}));a.href=u;a.download="hockey-gm-save.json";a.click();URL.revokeObjectURL(u)}
-function importSave(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=normalize(JSON.parse(r.result));backup();C=x;save();show("game");render();alert("Сохранение импортировано.")}catch(e){alert("Ошибка импорта: "+e.message)}};r.readAsText(file)}
-$("new").onclick=()=>{if(C&&!confirm("Текущая карьера будет сохранена в резервную копию. Продолжить?"))return;chosen=0;renderClubs();show("setup")};$("load").onclick=()=>{if(load()){show("game");render()}else{let b=localStorage.getItem(BACK);if(b&&confirm("Основное сохранение повреждено. Восстановить резервную копию?")){try{C=normalize(JSON.parse(b));save();show("game");render()}catch(e){alert("Резервная копия повреждена.")}}else alert("Сохранение не найдено. Попробуй импортировать файл.")}};$("export").onclick=exportSave;$("import").onclick=()=>$("file").click();$("file").onchange=e=>importSave(e.target.files[0]);$("market").onchange=renderClubs;$("clubs").onclick=e=>{let b=e.target.closest("[data-id]");if(!b)return;chosen=+b.dataset.id;renderClubs();$("start").disabled=false};$("cancel").onclick=()=>show("home");$("start").onclick=()=>newCareer(chosen);
-$("play").onclick=()=>{play();render()};$("playAll").onclick=()=>{if(allBusy)return;allBusy=true;let target=C.season;function batch(){let n=0;while(n<4&&C.season===target&&C.schedule.some(x=>!x.done)){play();n++}render();if(C.season===target&&C.schedule.some(x=>!x.done))setTimeout(batch,0);else allBusy=false}batch()};$("meeting").onclick=()=>{meeting("Внеплановое совещание");render()};
-$("nav").onclick=e=>{
-  const b=e.target.closest("#nav button[data]");
-  if(!b)return;
+const $ = id => document.getElementById(id);
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const one = a => a[R(0, a.length - 1)];
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const money = n => "$" + Number(n || 0).toFixed(2) + " млн";
+const KEY = "hgm_save", BACK = "hgm_backup_v2";
+const names = [
+  ["Монреальские Факелы","Крупный",88,86,84],["Нью-Йоркские Империалы","Крупный",91,85,87],
+  ["Торонто Арсенал","Крупный",89,82,83],["Лос-Анджелес Кометы","Крупный",86,88,85],
+  ["Чикаго Волки","Крупный",84,87,86],["Бостонские Стражи","Крупный",87,90,88],
+  ["Детройт Моторс","Крупный",85,84,82],["Ванкуверские Штормы","Крупный",86,83,85],
+  ["Филадельфия Фантомы","Крупный",83,88,84],["Даллас Бизоны","Крупный",88,84,86],
+  ["Сиэтл Кракены","Крупный",82,85,83],["Миннесота Лоси","Крупный",84,87,88],
+  ["Колорадо Саммиты","Средний",90,86,87],["Тампа-Бэй Гром","Средний",88,83,89],
+  ["Эдмонтон Нефтяники","Средний",91,80,82],["Калгари Пламя","Средний",83,85,84],
+  ["Оттава Стражи","Средний",82,84,83],["Баффало Бизоны","Средний",81,82,84],
+  ["Нэшвилл Ритм","Средний",84,88,86],["Каролина Ураганы","Средний",86,89,85],
+  ["Вегас Золото","Средний",89,86,88],["Вашингтон Капитаны","Средний",85,84,83],
+  ["Анахайм Волны","Малый",78,80,79],["Аризона Скорпионы","Малый",76,78,80],
+  ["Коламбус Синие","Малый",79,82,78],["Сан-Хосе Акулы","Малый",80,77,79],
+  ["Виннипег Джетстрим","Малый",82,85,86],["Нью-Джерси Дьяволы","Малый",84,81,82],
+  ["Айлендс Харбор","Малый",80,86,87],["Флорида Пантеры","Малый",87,82,85],
+  ["Сент-Луис Блюзмены","Малый",83,84,81],["Портленд Пионеры","Малый",77,79,78]
+];
+const fn = ["Александр","Максим","Даниил","Илья","Матвей","Никита","Артём","Михаил","Егор","Лев","Иван","Тимур","Кирилл","Роман","Оливер","Лукас","Элиас","Ноа"];
+const ln = ["Соколов","Морозов","Волков","Лебедев","Козлов","Новиков","Орлов","Петров","Зайцев","Фёдоров","Белов","Громов","Смирнов","Крылов","Линд","Берг","Ларссон"];
+const bad = ["Плохой партнёр","Играет на себя","Одержим статистикой","Слабая дисциплина","Конфликтует с тренером","Не любит давление","Вредные привычки","Не командный игрок","Недоволен ролью","Плохо переносит переезды"];
+const good = ["Лидер раздевалки","Командный игрок","Профессионал","Сильный характер","Работяга","Наставник молодых","Дисциплинированный","Хладнокровный"];
+const leagues = ["Европа","NHL","AHL","ECHL","Nordic","КХЛ"];
+const pos = ["Нападающий","Защитник","Вратарь"];
+let C = null, chosen = 0, allBusy = false;
+function player(age = R(18, 34), rating = R(55, 88)) {
+  return {
+    id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2),
+    name: one(fn) + " " + one(ln), age, pos: one(pos), rating,
+    ceiling: clamp(rating + R(2, 20), 45, 99),
+    salary: +(rating / 100 * 10).toFixed(2), years: R(1, 5), agent: R(1, 5),
+    trait: Math.random() < .3 ? one(bad) : one(good),
+    league: one(leagues), height: R(168, 202),
+    speed: one(["E","D","C","B","A","A+"]), strength: one(["E","D","C","B","A","A+"]),
+    iq: one(["E","D","C","B","A","A+"]), shot: one(["E","D","C","B","A","A+"]),
+    skill: one(["E","D","C","B","A","A+"]),
+    games: 0, points: 0, injury: 0
+  };
+}
+function draftClass() {
+  let r = Math.random();
+  let type = r < .035 ? "super" : r < .16 ? "risk" : "balanced";
+  let players = [];
+  for (let i = 1; i <= 224; i++) {
+    let rating = type === "super"
+      ? (i === 1 ? 94 : i <= 6 ? R(82, 89) : R(54, 79))
+      : i <= 5 ? R(82, 88) : R(53, 80);
+    let p = player(18, rating);
+    p.rank = i;
+    p.potential = rating >= 82 ? "Элитный" : rating >= 75 ? "Топ-6" : rating >= 67 ? "Топ-9" : "Ролевой";
+    p.hiddenBust = type === "risk" && i <= 5 ? Math.random() < .8 : Math.random() < .05;
+    p.combine = { speed: R(1, 600), bike: R(1, 600), lungs: R(1, 600), strength: R(1, 600) };
+    p.taken = false;
+    players.push(p);
+  }
+  return { type, players, pick: 0, interviews: false, combined: false };
+}
+const yr = () => { let y = 2026 + C.season; return y + "/" + String(y + 1).slice(2); };
+const payroll = () => C.roster.reduce((s, p) => s + (+p.salary || 0), 0);
+function addNews(t) {
+  C.news.unshift({ year: yr(), text: t });
+  C.log.unshift(t);
+  C.news = C.news.slice(0, 80);
+  C.log = C.log.slice(0, 15);
+}
+function valid(x) {
+  return x && Number.isInteger(x.club) && x.club >= 0 && x.club < 32 &&
+         Array.isArray(x.roster) && Array.isArray(x.schedule);
+}
+function normalize(x) {
+  if (!valid(x)) throw Error("Формат сохранения не распознан");
+  x.version = 2;
+  x.ahl = Array.isArray(x.ahl) ? x.ahl : [];
+  x.free = Array.isArray(x.free) ? x.free : [];
+  x.news = Array.isArray(x.news) ? x.news : [];
+  x.log = Array.isArray(x.log) ? x.log : [];
+  x.history = Array.isArray(x.history) ? x.history : [];
+  x.trades = Array.isArray(x.trades) ? x.trades : [];
+  x.picks = Array.isArray(x.picks) ? x.picks : [];
+  x.table = Array.isArray(x.table) && x.table.length === 32 ? x.table
+    : names.map((_, id) => ({ id, gp: 0, w: 0, l: 0, pts: 0, gd: 0 }));
+  x.echl = x.echl || null;
+  x.cash = Number.isFinite(+x.cash) ? +x.cash : 5;
+  x.season = clamp(+x.season || 0, 0, 34);
+  x.cap = +x.cap || 104;
+  x.floor = +x.floor || 77;
+  x.growth = +x.growth || 4;
+  x.ticket = +x.ticket || 95;
+  x.merch = +x.merch || 45;
+  x.coach = +x.coach || 3;
+  x.chem = +x.chem || 0;
+  x.pressure = +x.pressure || 50;
+  x.firing = x.firing !== false;
+  x.played = +x.played || 0;
+  x.wins = +x.wins || 0;
+  x.losses = +x.losses || 0;
+  x.points = +x.points || 0;
+  x.draft = x.draft && Array.isArray(x.draft.players) ? x.draft : draftClass();
+  x.deadline = !!x.deadline;
+  x.gf = +x.gf || 0;
+  x.ga = +x.ga || 0;
+  x.meetings = +x.meetings || 0;
+  x.difficulty = x.difficulty || "Средняя";
+  x.leagueSchedule = Array.isArray(x.leagueSchedule) && x.leagueSchedule.length === 496
+    ? x.leagueSchedule : generateLeagueSchedule();
+  return x;
+}
+function backup() {
+  try {
+    let raw = localStorage.getItem(KEY);
+    if (raw) {
+      localStorage.setItem(BACK, raw);
+      let arr = JSON.parse(localStorage.getItem("hgm_backups") || "[]");
+      arr.unshift({ date: new Date().toISOString(), data: raw });
+      localStorage.setItem("hgm_backups", JSON.stringify(arr.slice(0, 5)));
+    }
+  } catch (e) { console.warn(e); }
+}
+function save() {
+  if (!C) return;
+  try {
+    backup();
+    localStorage.setItem(KEY, JSON.stringify(C));
+    $("saveLabel").textContent = "Сохранено локально · " + yr();
+  } catch (e) {
+    alert("Не удалось сохранить: возможно, закончилась память браузера.");
+  }
+}
+function load() {
+  try {
+    let raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    C = normalize(JSON.parse(raw));
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+// === ЯДРО: расписание всей лиги ===
+function generateLeagueSchedule() {
+  const n = 32, rounds = n - 1, ids = names.map((_, i) => i), rotation = ids.slice(1), all = [];
+  for (let r = 0; r < rounds; r++) {
+    const pairs = [[ids[0], rotation[0]]];
+    for (let i = 1; i < n / 2; i++) pairs.push([rotation[i], rotation[n - 1 - i]]);
+    pairs.forEach(([a, b], idx) => {
+      all.push({ id: `S${C.season}-R${r + 1}-G${idx + 1}`, round: r + 1,
+        home: r % 2 === 0 ? a : b, away: r % 2 === 0 ? b : a, done: false, score: null });
+    });
+    rotation.unshift(rotation.pop());
+  }
+  return all;
+}
+function teamStrength(id) {
+  if (id === C.club) {
+    const avg = C.roster.reduce((s, p) => s + p.rating, 0) / Math.max(1, C.roster.length);
+    return avg + C.chem * 0.3;
+  }
+  const c = names[id];
+  return (c[2] + c[3] + c[4]) / 3;
+}
+function simulateMatch(homeId, awayId) {
+  const hs = teamStrength(homeId) + 1.5, as = teamStrength(awayId), diff = hs - as;
+  let hg = Math.max(0, Math.round(2.6 + diff * 0.12 + (Math.random() - 0.5) * 3));
+  let ag = Math.max(0, Math.round(2.5 - diff * 0.12 + (Math.random() - 0.5) * 3));
+  if (hg === ag) { if (Math.random() < 0.5) hg++; else ag++; }
+  return [hg, ag];
+}
+function applyResult(homeId, awayId, hg, ag) {
+  const h = C.table[homeId], a = C.table[awayId];
+  h.gp++; a.gp++; h.gd += hg - ag; a.gd += ag - hg;
+  if (hg > ag) { h.w++; h.pts += 2; a.l++; } else { a.w++; a.pts += 2; h.l++; }
+}
+function simulateRound(roundNumber) {
+  C.leagueSchedule.filter(m => m.round === roundNumber && !m.done).forEach(m => {
+    if (m.home === C.club || m.away === C.club) return;
+    const [hg, ag] = simulateMatch(m.home, m.away);
+    m.done = true; m.score = [hg, ag];
+    applyResult(m.home, m.away, hg, ag);
+  });
+}
+// === ЯДРО: оценка обменов ===
+function playerValue(p) {
+  const ageMul = p.age <= 22 ? 1.3 : p.age <= 26 ? 1.15 : p.age <= 30 ? 1.0 : p.age <= 34 ? 0.85 : 0.7;
+  const pot = (p.ceiling || p.rating) / 100;
+  const contract = p.salary < 4 ? 1.1 : p.salary > 8 ? 0.85 : 1;
+  return p.rating * ageMul * (0.8 + pot * 0.4) * contract;
+}
+function pickValue(pick) {
+  const base = { 1: 100, 2: 60, 3: 35, 4: 20, 5: 12, 6: 8, 7: 5 };
+  return base[pick.round] || 5;
+}
+function evaluateTrade(outPlayers, outPicks, inPlayers, inPicks) {
+  const outVal = outPlayers.reduce((s, p) => s + playerValue(p), 0) +
+                 outPicks.reduce((s, pk) => s + pickValue(pk), 0);
+  const inVal = inPlayers.reduce((s, p) => s + playerValue(p), 0) +
+                inPicks.reduce((s, pk) => s + pickValue(pk), 0);
+  const diff = inVal - outVal, tol = Math.max(outVal, inVal) * 0.12;
+  if (diff > tol) return { accepted: true, reason: "ИИ согласен: сделка выгодна" };
+  if (diff < -tol) return { accepted: false, reason: "ИИ отказывается: слишком неравноценно" };
+  return { accepted: true, reason: "Сделка сбалансирована" };
+}
+function schedule() {
+  C.played = 0; C.wins = 0; C.losses = 0; C.points = 0; C.gf = 0; C.ga = 0;
+  C.table = names.map((_, id) => ({ id, gp: 0, w: 0, l: 0, pts: 0, gd: 0 }));
+  C.leagueSchedule = generateLeagueSchedule();
+  C.schedule = C.leagueSchedule.filter(m => m.home === C.club || m.away === C.club);
+}
 
-  const page=b.getAttribute("data");
+function newCareer(id) {
+  if (C) backup();
+  let s = names[id];
+  let roster = Array.from({ length: 23 }, (_, i) =>
+    player(R(21, 34), clamp((i < 12 ? s[2] : i < 20 ? s[3] : s[4]) + R(-12, 8), 55, 94)));
+  roster.forEach((p, i) => {
+    p.pos = i < 12 ? "Нападающий" : i < 20 ? "Защитник" : "Вратарь";
+    p.salary = +(p.rating / 100 * 10.4 * R(80, 120) / 100).toFixed(2);
+  });
+  C = {
+    version: 2, club: id, season: 0, cap: 104, floor: 77, growth: 4,
+    roster, ahl: [], echl: null,
+    free: Array.from({ length: 80 }, () => player(R(19, 40), R(40, 90))),
+    cash: s[1] === "Крупный" ? 18 : s[1] === "Средний" ? 12 : 7,
+    ticket: 95, merch: 45, sponsor: "", vending: 0, coffee: 0,
+    coach: 3, chem: 0, pressure: 50, lossYears: 0, firing: true,
+    played: 0, wins: 0, losses: 0, points: 0,
+    schedule: [], table: [], draft: draftClass(),
+    picks: Array.from({ length: 7 }, (_, i) => ({ round: i + 1 })),
+    history: [], news: [], log: [], meetings: 0, meetingReport: "",
+    interviews: [], trades: [], deadline: false, difficulty: "Средняя",
+    gf: 0, ga: 0, leagueSchedule: []
+  };
+  schedule();
+  addNews("Владелец назначил нового генерального менеджера.");
+  save();
+  show("game");
+  render();
+}
 
-  document.querySelectorAll("#nav button").forEach(x=>{
-    x.classList.toggle("active",x===b);
+function show(id) {
+  ["home", "setup", "game"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+}
+
+function renderClubs() {
+  let f = $("market").value;
+  $("clubs").innerHTML = names.map((c, i) =>
+    f !== "Все" && c[1] !== f ? "" :
+    `<button class="club ${i === chosen ? "sel" : ""}" data-id="${i}"><strong>${c[0]}</strong><span>${c[1]} рынок · А ${c[2]} / З ${c[3]} / В ${c[4]}</span></button>`
+  ).join("");
+}
+
+function play() {
+  let m = C.leagueSchedule.find(x => !x.done && (x.home === C.club || x.away === C.club));
+  if (!m) return false;
+  const isHome = m.home === C.club;
+  const [hg, ag] = simulateMatch(m.home, m.away);
+  const myGoals = isHome ? hg : ag, oppGoals = isHome ? ag : hg;
+  m.done = true; m.score = [hg, ag];
+
+  C.played++; C.gf += myGoals; C.ga += oppGoals;
+  const win = myGoals > oppGoals;
+  if (win) { C.wins++; C.points += 2; C.cash += 0.18; }
+  else { C.losses++; C.cash += 0.13; }
+
+  applyResult(m.home, m.away, hg, ag);
+  simulateRound(m.round);
+
+  C.roster.forEach(p => {
+    if (p.injury > 0) p.injury--;
+    else if (Math.random() < 0.025) {
+      p.injury = R(2, 8);
+      addNews(p.name + " получил травму на " + p.injury + " недель.");
+    }
   });
 
-  document.querySelectorAll("#game .screen").forEach(x=>{
-    x.classList.toggle("hidden",x.id!==page);
-  });
+  if (C.played === 20) meeting("Совещание после 20 матчей");
+  if (C.played === 42 && !C.deadline) { C.deadline = true; meeting("Совещание перед дедлайном"); }
+  addNews(`${names[m.home][0]} ${hg}:${ag} ${names[m.away][0]} — ${win ? "победа" : "поражение"}`);
+  if (C.played === 64) finish();
+  return true;
+}
 
-  if(page==="free")renderFA();
-  if(page==="draft")renderDraft();
-  if(page==="calendar")renderCalendar();
-};
-$("interview").onclick=()=>{C.draft.interviews=true;C.interviews=C.draft.players.slice(0,10).map(p=>p.name+": "+one(["Лидерские качества","Есть вопросы к дисциплине","Высокая мотивация","Хочет клуб с планом развития"]));$("draftResult").textContent="10 собеседований: "+C.interviews.join(" · ");save();renderDraft()};$("combine").onclick=()=>{C.draft.combined=true;$("draftResult").textContent="Комбайн завершён. Тесты доступны в карточках проспектов.";save()};$("pick").onclick=draftPick;$("draftAuto").onclick=()=>{if(!confirm("Симулировать все оставшиеся выборы?"))return;while(C.draft.pick<224){let d=C.draft,p=d.players.filter(x=>!x.taken).sort((a,b)=>b.rating-a.rating)[0];if(!p)break;p.taken=true;if(d.pick%32===C.club){p.salary=.95;p.years=3;C.roster.push(p)}d.pick++}save();render()};
-$("league").onchange=renderFA;$("faList").onclick=e=>{let b=e.target.closest("[data-sign]");if(!b)return;let p=C.free.find(x=>x.id===b.dataset.sign);if(!p)return;let ask=p.rating/100*10.4*(p.agent/3),v=Number(prompt("Запрос агента "+money(ask)+". Предложение в млн:",ask.toFixed(2)));if(!Number.isFinite(v)||v<ask*.9||v> C.cap)return alert("Агент отклонил предложение или сумма некорректна.");p.salary=v;p.years=R(1,6);C.roster.push(p);C.free=C.free.filter(x=>x.id!==p.id);addNews("Подписан свободный агент "+p.name);save();render()};
-$("makeTrade").onclick=()=>{let p=C.roster.find(x=>x.id===$("tradePlayer").value),cl=+$("tradeClub").value,pi=$("tradePick").value;if(!p||cl===C.club)return;let chance=clamp(.15+(p.rating-65)*.012+(pi!==""?0.1:0),.08,.72);if(Math.random()>chance){$("tradeResult").textContent="Клуб отклонил предложение.";return}C.roster=C.roster.filter(x=>x.id!==p.id);let got=player(R(20,29),clamp(p.rating+R(-8,2),48,90));C.roster.push(got);if(pi!=="")C.picks.splice(+pi,1);let msg=`${names[cl][0]}: ${p.name} обменян на ${got.name}.`;C.trades.push(msg);addNews(msg);$("tradeResult").textContent=msg;render()};
-$("sendAHL").onclick=()=>{let p=C.roster.find(x=>x.id===$("ahlPlayer").value);if(p){C.roster=C.roster.filter(x=>x.id!==p.id);C.ahl.push(p);render()}};$("recallAHL").onclick=()=>{let p=C.ahl.shift();if(p){C.roster.push(p);render()}};$("buyECHL").onclick=()=>{if(C.echl)return alert("Партнёр уже есть.");let cost=Number(prompt("Цена ECHL партнёра 0,3–1,5 млн","0.7"));if(!Number.isFinite(cost)||cost<.3||cost>1.5||C.cash<cost)return alert("Неверная цена или недостаточно денег.");C.echl={cost,players:Array.from({length:R(2,8)},()=>player(21,R(55,70)))};C.cash-=cost;render()};
-$("ticket").onchange=e=>{C.ticket=clamp(+e.target.value||95,20,300);save()};$("merch").onchange=e=>{C.merch=clamp(+e.target.value||45,5,250);save()};$("capGrowth").onchange=e=>{C.growth=+e.target.value;save()};$("difficulty").onchange=e=>{C.difficulty=e.target.value;save()};$("signSponsor").onclick=()=>{C.sponsor=$("sponsor").value;addNews("Подписан спонсор "+C.sponsor);render()};$("vending").onclick=()=>{if(C.cash<.25)return alert("Недостаточно средств.");C.cash-=.25;C.vending++;render()};$("coffee").onclick=()=>{if(C.cash<.4)return alert("Недостаточно средств.");C.cash-=.4;C.coffee++;render()};$("hireCoach").onclick=()=>{if(C.cash<1||C.coach>=5)return alert("Недостаточно средств или максимальный уровень штаба.");C.cash--;C.coach++;render()};$("chemistry").onclick=()=>{C.chem=R(1,5);render()};$("firing").onchange=e=>{C.firing=e.target.checked;save()};$("scoutStrategy").onclick=()=>{C.strategy=one(["Приоритет центрфорвардам","Защитники с высоким IQ","Скорость и катание","Характер и командность"]);C.meetingReport="Стратегия драфта: "+C.strategy;addNews(C.meetingReport);render()};$("save").onclick=()=>{save();alert("Сохранено.")};$("menu").onclick=()=>show("home");
-$("load").disabled=!localStorage.getItem(KEY);if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script></body></html>
+function meeting(label) {
+  C.meetings++;
+  C.meetingReport = label + ": " + [
+    "WHL: обратить внимание на катание форвардов.",
+    "OHL: защитник с высоким хоккейным IQ недооценён.",
+    "QMJHL: риск по дисциплине у проспекта.",
+    "США: комбайн покажет скорость и выносливость.",
+    "Швеция и Финляндия: несколько техничных игроков.",
+    "КХЛ и Европа: часть игроков может пропустить комбайн."
+  ].sort(() => Math.random() - .5).slice(0, 4).join(" ");
+  addNews(C.meetingReport);
+}
+
+function finish() {
+  let base = names[C.club][1] === "Крупный" ? 18 : names[C.club][1] === "Средний" ? 13 : 9;
+  let revenue = C.wins / 64 * 9 + (C.sponsor ? 1.5 : 0) + C.vending * .12 + C.coffee * .18 +
+                (C.ticket - 95) * .025 + (C.merch - 45) * .012 + base * .55;
+  let expense = payroll() + C.coach * .6 + (C.echl?.cost || 0) + base;
+  let profit = revenue - expense;
+  C.cash += profit;
+  C.lossYears = profit < 0 ? C.lossYears + 1 : 0;
+  C.history.unshift({ year: yr(), wins: C.wins, losses: C.losses, points: C.points, profit, cash: C.cash });
+  C.pressure = clamp(C.pressure + (C.wins < 28 ? 15 : C.wins > 42 ? -10 : 0) + (profit < 0 ? 8 : -4), 0, 100);
+  addNews(`Итог сезона: ${C.wins}–${C.losses}, ${C.points} очков. Финансовый результат ${money(profit)}.`);
+  if (C.firing && C.pressure >= 90) addNews("Владелец рассматривает увольнение генерального менеджера.");
+  if (C.season < 34) {
+    C.season++;
+    C.cap = Math.min(180, C.cap + C.growth);
+    C.floor = Math.min(C.cap - 5, C.floor + C.growth * .72);
+    C.roster.forEach(p => {
+      p.age++;
+      let d = p.age <= 23 ? R(1, 4) : p.age <= 27 ? R(0, 3) : p.age <= 31 ? R(-1, 2) : p.age <= 35 ? R(-2, 0) : -R(1, 4);
+      p.rating = clamp(p.rating + d - (p.hiddenBust ? R(1, 3) : 0), 40, 99);
+      p.years = Math.max(0, p.years - 1);
+    });
+    C.draft = draftClass();
+    C.deadline = false;
+    schedule();
+  } else addNews("Завершена последняя кампания династии: сезон 2060/61.");
+}
+
+function draftPick() {
+  let d = C.draft;
+  if (d.pick >= 224) return;
+  let n = d.pick + 1;
+  let p = d.players.filter(x => !x.taken).sort((a, b) => b.rating - a.rating)[0];
+  if (!p) return;
+  p.taken = true;
+  if ((n - 1) % 32 === C.club) {
+    p.salary = .95; p.years = 3;
+    C.roster.push(p);
+    $("draftResult").textContent = `Выбор №${n}: ${p.name}, ${p.potential}. Игрок добавлен в систему клуба.`;
+    addNews("На драфте выбран " + p.name);
+  }
+  d.pick++;
+  renderDraft();
+  save();
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderDraft() {
+  let d = C.draft;
+  $("draftSummary").innerHTML = [
+    ["Класс", d.type === "super" ? "Суперзвезда + элита" : d.type === "risk" ? "Рискованный" : "Сбалансированный"],
+    ["Выборы", d.pick + "/224"],
+    ["Раунд", Math.min(7, Math.floor(d.pick / 32) + 1)],
+    ["Интервью", d.interviews ? "Да" : "Нет"]
+  ].map(x => `<div class="stat">${x[0]}<b style="font-size:14px">${x[1]}</b></div>`).join("");
+  $("prospects").innerHTML = d.players.filter(p => !p.taken).slice(0, 12).map(p =>
+    `<div class="prospect"><b>#${p.rank} ${p.name}</b><p class="small">${p.pos} · ${p.league} · ${p.age} лет</p><p>Потенциал: ${p.potential}</p><p class="small">Скорость ${p.combine.speed}/600 · Велотренажёр ${p.combine.bike}/600 · Лёгкие ${p.combine.lungs}/600 · Сила ${p.combine.strength}/600</p></div>`
+  ).join("");
+}
+
+function renderFA() {
+  let f = C.free.filter(p => $("league").value === "Все" || p.league === $("league").value);
+  $("faList").innerHTML = f.slice(0, 50).map(p =>
+    `<div class="row"><div><b>${esc(p.name)}</b><div class="small">${p.league} · ${p.age} лет · ${p.trait} · агент ${p.agent}★</div></div><span class="rating">${p.rating}</span><button data-sign="${p.id}">Подписать</button></div>`
+  ).join("") || "Нет доступных игроков.";
+}
+
+function renderCalendar() {
+  let months = ["Сентябрь","Октябрь","Ноябрь","Декабрь","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август"], html = "";
+  months.forEach((m, i) => {
+    let y = 2026 + C.season + (i >= 4 ? 1 : 0), mo = (i + 8) % 12;
+    let n = new Date(y, mo + 1, 0).getDate(), off = (new Date(y, mo, 1).getDay() + 6) % 7;
+    html += `<div class="panel"><h3>${m} ${y}</h3><div class="calendar">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x => `<div class="small">${x}</div>`).join("")}${Array(off).fill("<div></div>").join("")}${Array.from({ length: n }, (_, d) => {
+      let day = d + 1;
+      let e = (i === 0 && day === 15) ? "Старт сезона" : (i === 3 && day === 1) ? "Открытие рынка" : (i === 6 && day === 1) ? "Дедлайн" : (i === 7 && day === 11) ? "Плей-офф" : (i === 7 && day === 10) ? "Финиш регулярки" : "";
+      return `<div class="day"><b>${day}</b>${e}</div>`;
+    }).join("")}</div></div>`;
+  });
+  $("calendar-root").innerHTML = html;
+}
+
+function render() {
+  if (!C) return;
+  let c = names[C.club], m = C.schedule.find(x => !x.done);
+  $("season").textContent = "СЕЗОН " + yr();
+  $("clubName").textContent = c[0];
+  $("summary").innerHTML = [
+    ["Победы", C.wins], ["Очки", C.points], ["Баланс", money(C.cash)],
+    ["Потолок", money(C.cap)], ["Зарплаты", money(payroll())], ["Матчи", C.played + "/64"]
+  ].map(x => `<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");
+  $("overviewText").innerHTML = `<p>Рынок ${c[1]} · Атака ${c[2]} / Защита ${c[3]} / Вратари ${c[4]}</p><p>Давление владельца ${C.pressure}/100</p><p>Состав ${C.roster.length} · AHL ${C.ahl.length} · Пики ${C.picks.length}</p>`;
+  $("next").textContent = m ? `${m.home ? "Дома" : "В гостях"} против ${names[m.away === C.club ? m.home : m.away][0]}` : "Сезон завершён";
+  $("play").disabled = !m;
+  $("playAll").disabled = !m;
+  $("feed").innerHTML = C.log.map(x => `<p class="small">• ${esc(x)}</p>`).join("");
+  $("players").innerHTML = C.roster.map(p =>
+    `<div class="row"><div><b>${esc(p.name)}</b><div class="small">${p.pos} · ${p.age} лет · ${p.trait} · агент ${p.agent}★ ${p.injury ? "· травма " + p.injury + " нед." : ""}</div><div class="small">Скорость ${p.speed} · Сила ${p.strength} · IQ ${p.iq} · Бросок ${p.shot} · Техника ${p.skill}</div></div><span class="rating">${p.rating}</span><span class="small third">${money(p.salary)} / ${p.years} г.</span></div>`
+  ).join("");
+  $("games").innerHTML = C.schedule.map((g, i) =>
+    `<div class="row"><div>${i + 1}. ${g.home === C.club ? "Дома" : "В гостях"} · ${names[g.home === C.club ? g.away : g.home][0]}</div><span class="rating">${g.done ? g.score.join(":") : "—"}</span><span class="small third">${g.done ? "Сыгран" : "Ожидает"}</span></div>`
+  ).join("");
+  $("table").innerHTML = [...C.table].sort((a, b) => b.pts - a.pts || b.gd - a.gd).map((t, i) =>
+    `<tr><td>${i + 1}</td><td>${names[t.id][0]}${t.id === C.club ? " ★" : ""}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pts}</td><td>${t.gd}</td></tr>`
+  ).join("");
+  $("tradeClub").innerHTML = names.map((x, i) => `<option value="${i}">${x[0]}</option>`).join("");
+  $("tradePlayer").innerHTML = C.roster.map(p => `<option value="${p.id}">${p.name} (${p.rating})</option>`).join("");
+  $("tradePick").innerHTML = '<option value="">Без пика</option>' + C.picks.map((p, i) => `<option value="${i}">${p.round} раунд</option>`).join("");
+  $("tradeHistory").innerHTML = C.trades.slice(-10).map(x => `<p class="small">${esc(x)}</p>`).join("");
+  $("ahlPlayer").innerHTML = C.roster.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  $("ahlInfo").textContent = "В системе AHL: " + C.ahl.map(p => p.name).join(", ");
+  $("echlInfo").textContent = C.echl ? `Партнёр подписан, цена ${money(C.echl.cost)}, игроков ${C.echl.players.length}` : "Партнёр не подписан.";
+  $("finStats").innerHTML = [["Баланс", money(C.cash)], ["Зарплаты", money(payroll())], ["Потолок", money(C.cap)], ["Нижний лимит", money(C.floor)]].map(x => `<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");
+  $("t
+  
