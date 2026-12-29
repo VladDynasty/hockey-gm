@@ -406,10 +406,9 @@ function render() {
   $("table").innerHTML = [...C.table].sort((a, b) => b.pts - a.pts || b.gd - a.gd).map((t, i) =>
     `<tr><td>${i + 1}</td><td>${names[t.id][0]}${t.id === C.club ? " ★" : ""}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pts}</td><td>${t.gd}</td></tr>`
   ).join("");
-  $("tradeClub").innerHTML = names.map((x, i) => `<option value="${i}">${x[0]}</option>`).join("");
-  $("tradePlayer").innerHTML = C.roster.map(p => `<option value="${p.id}">${p.name} (${p.rating})</option>`).join("");
-  $("tradePick").innerHTML = '<option value="">Без пика</option>' + C.picks.map((p, i) => `<option value="${i}">${p.round} раунд</option>`).join("");
-  $("tradeHistory").innerHTML = C.trades.slice(-10).map(x => `<p class="small">${esc(x)}</p>`).join("");
+  $("tradeClub").innerHTML = names.map((x, i) => i === C.club ? "" : `<option value="${i}">${x[0]}</option>`).join("");
+  renderTradeUI();
+  $("tradeHistory").innerHTML = C.trades.slice(-10).map(x => `<p class="small">• ${esc(x)}</p>`).join("");
   $("ahlPlayer").innerHTML = C.roster.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
   $("ahlInfo").textContent = "В системе AHL: " + C.ahl.map(p => p.name).join(", ");
   $("echlInfo").textContent = C.echl ? `Партнёр подписан, цена ${money(C.echl.cost)}, игроков ${C.echl.players.length}` : "Партнёр не подписан.";
