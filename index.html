@@ -210,7 +210,6 @@ function schedule() {
   C.leagueSchedule = generateLeagueSchedule();
   C.schedule = C.leagueSchedule.filter(m => m.home === C.club || m.away === C.club);
 }
-
 function newCareer(id) {
   if (C) backup();
   let s = names[id];
@@ -240,11 +239,9 @@ function newCareer(id) {
   show("game");
   render();
 }
-
 function show(id) {
   ["home", "setup", "game"].forEach(x => $(x).classList.toggle("hidden", x !== id));
 }
-
 function renderClubs() {
   let f = $("market").value;
   $("clubs").innerHTML = names.map((c, i) =>
@@ -252,7 +249,6 @@ function renderClubs() {
     `<button class="club ${i === chosen ? "sel" : ""}" data-id="${i}"><strong>${c[0]}</strong><span>${c[1]} рынок · А ${c[2]} / З ${c[3]} / В ${c[4]}</span></button>`
   ).join("");
 }
-
 function play() {
   let m = C.leagueSchedule.find(x => !x.done && (x.home === C.club || x.away === C.club));
   if (!m) return false;
@@ -260,15 +256,12 @@ function play() {
   const [hg, ag] = simulateMatch(m.home, m.away);
   const myGoals = isHome ? hg : ag, oppGoals = isHome ? ag : hg;
   m.done = true; m.score = [hg, ag];
-
   C.played++; C.gf += myGoals; C.ga += oppGoals;
   const win = myGoals > oppGoals;
   if (win) { C.wins++; C.points += 2; C.cash += 0.18; }
   else { C.losses++; C.cash += 0.13; }
-
   applyResult(m.home, m.away, hg, ag);
   simulateRound(m.round);
-
   C.roster.forEach(p => {
     if (p.injury > 0) p.injury--;
     else if (Math.random() < 0.025) {
@@ -276,14 +269,12 @@ function play() {
       addNews(p.name + " получил травму на " + p.injury + " недель.");
     }
   });
-
   if (C.played === 20) meeting("Совещание после 20 матчей");
   if (C.played === 42 && !C.deadline) { C.deadline = true; meeting("Совещание перед дедлайном"); }
   addNews(`${names[m.home][0]} ${hg}:${ag} ${names[m.away][0]} — ${win ? "победа" : "поражение"}`);
   if (C.played === 64) finish();
   return true;
 }
-
 function meeting(label) {
   C.meetings++;
   C.meetingReport = label + ": " + [
@@ -296,7 +287,6 @@ function meeting(label) {
   ].sort(() => Math.random() - .5).slice(0, 4).join(" ");
   addNews(C.meetingReport);
 }
-
 function finish() {
   let base = names[C.club][1] === "Крупный" ? 18 : names[C.club][1] === "Средний" ? 13 : 9;
   let revenue = C.wins / 64 * 9 + (C.sponsor ? 1.5 : 0) + C.vending * .12 + C.coffee * .18 +
@@ -324,7 +314,6 @@ function finish() {
     schedule();
   } else addNews("Завершена последняя кампания династии: сезон 2060/61.");
 }
-
 function draftPick() {
   let d = C.draft;
   if (d.pick >= 224) return;
@@ -345,7 +334,6 @@ function draftPick() {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-
 function renderDraft() {
   let d = C.draft;
   $("draftSummary").innerHTML = [
@@ -358,14 +346,12 @@ function renderDraft() {
     `<div class="prospect"><b>#${p.rank} ${p.name}</b><p class="small">${p.pos} · ${p.league} · ${p.age} лет</p><p>Потенциал: ${p.potential}</p><p class="small">Скорость ${p.combine.speed}/600 · Велотренажёр ${p.combine.bike}/600 · Лёгкие ${p.combine.lungs}/600 · Сила ${p.combine.strength}/600</p></div>`
   ).join("");
 }
-
 function renderFA() {
   let f = C.free.filter(p => $("league").value === "Все" || p.league === $("league").value);
   $("faList").innerHTML = f.slice(0, 50).map(p =>
     `<div class="row"><div><b>${esc(p.name)}</b><div class="small">${p.league} · ${p.age} лет · ${p.trait} · агент ${p.agent}★</div></div><span class="rating">${p.rating}</span><button data-sign="${p.id}">Подписать</button></div>`
   ).join("") || "Нет доступных игроков.";
 }
-
 function renderCalendar() {
   let months = ["Сентябрь","Октябрь","Ноябрь","Декабрь","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август"], html = "";
   months.forEach((m, i) => {
@@ -379,7 +365,6 @@ function renderCalendar() {
   });
   $("calendar-root").innerHTML = html;
 }
-
 function render() {
   if (!C) return;
   let c = names[C.club], m = C.schedule.find(x => !x.done);
@@ -411,5 +396,20 @@ function render() {
   $("ahlInfo").textContent = "В системе AHL: " + C.ahl.map(p => p.name).join(", ");
   $("echlInfo").textContent = C.echl ? `Партнёр подписан, цена ${money(C.echl.cost)}, игроков ${C.echl.players.length}` : "Партнёр не подписан.";
   $("finStats").innerHTML = [["Баланс", money(C.cash)], ["Зарплаты", money(payroll())], ["Потолок", money(C.cap)], ["Нижний лимит", money(C.floor)]].map(x => `<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join("");
-  $("t
+    $("ticket").value = C.ticket;
+  $("merch").value = C.merch;
+  $("capGrowth").value = C.growth;
+  $("difficulty").value = C.difficulty || "Средняя";
+  $("finDetail").textContent = `Билеты ${C.ticket}$ · мерч ${C.merch}$ · вендинг ${C.vending} · кофе ${C.coffee} · спонсор ${C.sponsor || "нет"}.`;
+  $("staffInfo").textContent = `Тренерский штаб: ${C.coach}★ · химия: ${C.chem} · давление: ${C.pressure}/100.`;
+  $("chemText").textContent = "Химия звеньев влияет на силу команды.";
+  $("firing").checked = C.firing;
+  $("meetCount").textContent = C.meetings;
+  $("scoutReport").textContent = C.meetingReport;
+  $("newsList").innerHTML = C.news.map(n => `<p><span class="small">${n.year}</span> ${esc(n.text)}</p>`).join("");
+  $("historyList").innerHTML = C.history.map(h => `<p>${h.year}: ${h.wins}–${h.losses}, ${h.points} очков · результат ${money(h.profit)} · баланс ${money(h.cash)}</p>`).join("") || "История появится после сезона.";
+  renderDraft();
+  renderCalendar();
+  save();
+}
   
