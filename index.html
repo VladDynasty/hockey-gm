@@ -491,7 +491,87 @@ $("interview").onclick = () => { C.draft.interviews = true; C.interviews = C.dra
 $("combine").onclick = () => { C.draft.combined = true; $("draftResult").textContent = "Комбайн завершён. Тесты доступны в карточках проспектов."; save(); };
 $("pick").onclick = draftPick;
 $("draftAuto").onclick = () => { if (!confirm("Симулировать все оставшиеся выборы?")) return; while (C.draft.pick < 224) { let d = C.draft, p = d.players.filter(x => !x.taken).sort((a, b) => b.rating - a.rating)[0]; if (!p) break; p.taken = true; if (d.pick % 32 === C.club) { p.salary = .95; p.years = 3; C.roster.push(p); } d.pick++; } save(); render(); };
-
+// === ПОЛНОЕ ЯДРО ОБМЕНОВ ===
+function getClubRoster(clubId) {
+  if (clubId === C.club) return C.roster;
+  if (!C.aiRosters) C.aiRosters = {};
+  if (!C.aiRosters[clubId]) {
+    const s = names[clubId];
+    C.aiRosters[clubId] = Array.from({ length: 23 }, (_, i) =>
+      player(R(21, 34), clamp((i < 12 ? s[2] : i < 20 ? s[3] : s[4]) + R(-10, 6), 55, 95)));
+  }
+  return C.aiRosters[clubId];
+}
+function getClubPicks(clubId) {
+  if (clubId === C.club) return C.picks;
+  if (!C.aiPicks) C.aiPicks = {};
+  if (!C.aiPicks[clubId]) C.aiPicks[clubId] = Array.from({ length: 7 }, (_, i) => ({ round: i + 1, from: clubId }));
+  return C.aiPicks[clubId];
+}
+function checkTradeValidity(clubId, outPlayers, outPicks, inPlayers, inPicks) {
+  const aiRoster = getClubRoster(clubId);
+  const aiGoalies = aiRoster.filter(p => p.pos === "Вратарь").length;
+  const inGoalies = inPlayers.filter(p => p.pos === "Вратарь").length;
+  const outGoalies = outPlayers.filter(p => p.pos === "Вратарь").length;
+  if (aiGoalies - inGoalies + outGoalies < 1) return { ok: false, reason: "ИИ отказывается отдавать последнего вратаря." };
+  if (aiRoster.length - inPlayers.length + outPlayers.length < 18) return { ok: false, reason: "У соперника не хватит игроков." };
+  const aiSalary = aiRoster.reduce((s, p) => s + p.salary, 0);
+  const inSal = inPlayers.reduce((s, p) => s + p.salary, 0);
+  const outSal = outPlayers.reduce((s, p) => s + p.salary, 0);
+  if (aiSalary - inSal + outSal > C.cap) return { ok: false, reason: "Превышение потолка у соперника." };
+  if (payroll() - outSal + inSal > C.cap) return { ok: false, reason: "Вы превысите потолок." };
+  return { ok: true };
+}
+function calculateTradeBalance(oP, oK, iP, iK) {
+  const outVal = oP.reduce((s, p) => s + playerValue(p), 0) + oK.reduce((s, pk) => s + pickValue(pk), 0);
+  const inVal = iP.reduce((s, p) => s + playerValue(p), 0) + iK.reduce((s, pk) => s + pickValue(pk), 0);
+  return { outVal, inVal, diff: inVal - outVal };
+}
+function renderTradeUI() {
+  const cl = +$("tradeClub").value;
+  if (cl === C.club) $("tradeClub").value = (C.club + 1) % 32;
+  const aiRoster = getClubRoster(cl), aiPicks = getClubPicks(cl);
+  $("outPlayer").innerHTML = '<option value="">— игрок —</option>' + C.roster.map(p => `<option value="${p.id}">${p.name} (${p.pos}, ${p.rating}, $${p.salary}M)</option>`).join("");
+  $("outPick").innerHTML = '<option value="">— пик —</option>' + C.picks.map((pk, i) => `<option value="${i}">${pk.round} раунд</option>`).join("");
+  $("inPlayer").innerHTML = '<option value="">— игрок —</option>' + aiRoster.map(p => `<option value="${p.id}">${p.name} (${p.pos}, ${p.rating}, $${p.salary}M)</option>`).join("");
+  $("inPick").innerHTML = '<option value="">— пик —</option>' + aiPicks.map((pk, i) => `<option value="${i}">${pk.round} раунд</option>`).join("");
+}
+$("tradeClub").onchange = renderTradeUI;
+$("clearTrade").onclick = () => {
+  $("outPlayer").value = ""; $("outPick").value = ""; $("inPlayer").value = ""; $("inPick").value = "";
+  $("tradeEvaluation").style.display = "none"; $("tradeResult").textContent = "";
+};
+$("proposeTrade").onclick = () => {
+  const cl = +$("tradeClub").value;
+  const outP = C.roster.find(x => x.id === $("outPlayer").value);
+  const outPkIdx = $("outPick").value;
+  const inP = getClubRoster(cl).find(x => x.id === $("inPlayer").value);
+  const inPkIdx = $("inPick").value;
+  const outPlayers = outP ? [outP] : [], inPlayers = inP ? [inP] : [];
+  const outPicks = outPkIdx !== "" ? [C.picks[+outPkIdx]] : [];
+  const inPicks = inPkIdx !== "" ? [getClubPicks(cl)[+inPkIdx]] : [];
+  if (!outPlayers.length && !outPicks.length) return $("tradeResult").textContent = "Выберите свой актив.";
+  if (!inPlayers.length && !inPicks.length) return $("tradeResult").textContent = "Выберите актив соперника.";
+  const validity = checkTradeValidity(cl, outPlayers, outPicks, inPlayers, inPicks);
+  if (!validity.ok) return $("tradeResult").textContent = validity.reason;
+  const balance = calculateTradeBalance(outPlayers, outPicks, inPlayers, inPicks);
+  const evalRes = evaluateTrade(outPlayers, outPicks, inPlayers, inPicks);
+  $("tradeEvaluation").style.display = "block";
+  $("tradeEvaluation").textContent = `Ценность: ваши $${balance.outVal.toFixed(1)} vs их $${balance.inVal.toFixed(1)}.`;
+  if (!evalRes.accepted) return $("tradeResult").textContent = evalRes.reason;
+  C.roster = C.roster.filter(p => !outPlayers.includes(p)).concat(inPlayers);
+  C.aiRosters[cl] = getClubRoster(cl).filter(p => !inPlayers.includes(p)).concat(outPlayers);
+  if (outPkIdx !== "") C.picks.splice(+outPkIdx, 1);
+  if (inPkIdx !== "") getClubPicks(cl).splice(+inPkIdx, 1);
+  if (outPicks.length) getClubPicks(cl).push(outPicks[0]);
+  if (inPicks.length) C.picks.push(inPicks[0]);
+  const namesOut = [...outPlayers.map(p => p.name), ...outPicks.map(pk => `пик ${pk.round} раунда`)].join(", ");
+  const namesIn = [...inPlayers.map(p => p.name), ...inPicks.map(pk => `пик ${pk.round} раунда`)].join(", ");
+  const msg = `Обмен с ${names[cl][0]}: отдали [${namesOut}], получили [${namesIn}].`;
+  C.trades.push(msg); addNews(msg);
+  $("tradeResult").textContent = "Сделка согласована! " + evalRes.reason;
+  render();
+};
 // ЧАСТЬ 6
 $("league").onchange = renderFA;
 $("faList").onclick = e => {
