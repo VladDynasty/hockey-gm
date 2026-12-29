@@ -1,0 +1,25 @@
+/* Календарь сезона 2026/27 */
+.cal-legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.cal-chip{font-size:10px;padding:4px 7px;border-radius:12px;border:1px solid #403820}
+.cal-start{background:#D4AF37;color:#111;font-weight:800;border-color:#D4AF37}
+.cal-preseason{background:#6A1B9A;color:#fff;border-bottom:3px solid #2196F3}
+.cal-deadline{background:#C62828;color:#fff}
+.cal-lottery{background:#FF9800;color:#fff}
+.cal-combine{background:#E91E63;color:#fff}
+.cal-retire{background:#607D8B;color:#fff}
+.cal-draft{background:#D4AF37;color:#111;font-weight:800}
+.cal-regular,.cal-playoff{background:transparent;color:inherit}
+.cal-month{margin:12px 0}
+.cal-weekdays,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-weekdays{margin-bottom:5px;text-align:center;color:#999;font-size:10px}
+.cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px;background:#111;border:1px solid #2a2a2a;color:#ccc}
+.cal-day.cal-start,.cal-day.cal-draft{background:#D4AF37;color:#111;font-weight:800}
+.cal-day.cal-preseason{background:#6A1B9A;color:#fff;border-bottom:3px solid #2196F3}
+.cal-day.cal-deadline{background:#C62828;color:#fff;font-weight:800}
+.cal-day.cal-lottery{background:#FF9800;color:#fff;font-weight:800}
+.cal-day.cal-combine{background:#E91E63;color:#fff}
+.cal-day.cal-retire{background:#607D8B;color:#fff}
+.cal-day.cal-regular,.cal-day.cal-playoff{background:transparent;color:inherit}
+.cal-empty{aspect-ratio:1}
+.cal-dot{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.cal-event-list li{margin:7px 0;font-size:13px}
