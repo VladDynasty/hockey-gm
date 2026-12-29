@@ -46,7 +46,25 @@ function render(){if(!C)return;let c=names[C.club],m=C.schedule.find(x=>!x.done)
 function exportSave(){let raw=localStorage.getItem(KEY);if(!raw&&C)raw=JSON.stringify(C);if(!raw)return alert("Нет сохранения.");let a=document.createElement("a"),u=URL.createObjectURL(new Blob([raw],{type:"application/json"}));a.href=u;a.download="hockey-gm-save.json";a.click();URL.revokeObjectURL(u)}
 function importSave(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=normalize(JSON.parse(r.result));backup();C=x;save();show("game");render();alert("Сохранение импортировано.")}catch(e){alert("Ошибка импорта: "+e.message)}};r.readAsText(file)}
 $("new").onclick=()=>{if(C&&!confirm("Текущая карьера будет сохранена в резервную копию. Продолжить?"))return;chosen=0;renderClubs();show("setup")};$("load").onclick=()=>{if(load()){show("game");render()}else{let b=localStorage.getItem(BACK);if(b&&confirm("Основное сохранение повреждено. Восстановить резервную копию?")){try{C=normalize(JSON.parse(b));save();show("game");render()}catch(e){alert("Резервная копия повреждена.")}}else alert("Сохранение не найдено. Попробуй импортировать файл.")}};$("export").onclick=exportSave;$("import").onclick=()=>$("file").click();$("file").onchange=e=>importSave(e.target.files[0]);$("market").onchange=renderClubs;$("clubs").onclick=e=>{let b=e.target.closest("[data-id]");if(!b)return;chosen=+b.dataset.id;renderClubs();$("start").disabled=false};$("cancel").onclick=()=>show("home");$("start").onclick=()=>newCareer(chosen);
-$("play").onclick=()=>{play();render()};$("playAll").onclick=()=>{if(allBusy)return;allBusy=true;let target=C.season;function batch(){let n=0;while(n<4&&C.season===target&&C.schedule.some(x=>!x.done)){play();n++}render();if(C.season===target&&C.schedule.some(x=>!x.done))setTimeout(batch,0);else allBusy=false}batch()};$("meeting").onclick=()=>{meeting("Внеплановое совещание");render()};$("nav").onclick=e=>{let b=e.target.closest("button[data]");if(!b)return;document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset));if(b.dataset==="free")renderFA()};
+$("play").onclick=()=>{play();render()};$("playAll").onclick=()=>{if(allBusy)return;allBusy=true;let target=C.season;function batch(){let n=0;while(n<4&&C.season===target&&C.schedule.some(x=>!x.done)){play();n++}render();if(C.season===target&&C.schedule.some(x=>!x.done))setTimeout(batch,0);else allBusy=false}batch()};$("meeting").onclick=()=>{meeting("Внеплановое совещание");render()};
+$("nav").onclick=e=>{
+  const b=e.target.closest("#nav button[data]");
+  if(!b)return;
+
+  const page=b.getAttribute("data");
+
+  document.querySelectorAll("#nav button").forEach(x=>{
+    x.classList.toggle("active",x===b);
+  });
+
+  document.querySelectorAll("#game .screen").forEach(x=>{
+    x.classList.toggle("hidden",x.id!==page);
+  });
+
+  if(page==="free")renderFA();
+  if(page==="draft")renderDraft();
+  if(page==="calendar")renderCalendar();
+};
 $("interview").onclick=()=>{C.draft.interviews=true;C.interviews=C.draft.players.slice(0,10).map(p=>p.name+": "+one(["Лидерские качества","Есть вопросы к дисциплине","Высокая мотивация","Хочет клуб с планом развития"]));$("draftResult").textContent="10 собеседований: "+C.interviews.join(" · ");save();renderDraft()};$("combine").onclick=()=>{C.draft.combined=true;$("draftResult").textContent="Комбайн завершён. Тесты доступны в карточках проспектов.";save()};$("pick").onclick=draftPick;$("draftAuto").onclick=()=>{if(!confirm("Симулировать все оставшиеся выборы?"))return;while(C.draft.pick<224){let d=C.draft,p=d.players.filter(x=>!x.taken).sort((a,b)=>b.rating-a.rating)[0];if(!p)break;p.taken=true;if(d.pick%32===C.club){p.salary=.95;p.years=3;C.roster.push(p)}d.pick++}save();render()};
 $("league").onchange=renderFA;$("faList").onclick=e=>{let b=e.target.closest("[data-sign]");if(!b)return;let p=C.free.find(x=>x.id===b.dataset.sign);if(!p)return;let ask=p.rating/100*10.4*(p.agent/3),v=Number(prompt("Запрос агента "+money(ask)+". Предложение в млн:",ask.toFixed(2)));if(!Number.isFinite(v)||v<ask*.9||v> C.cap)return alert("Агент отклонил предложение или сумма некорректна.");p.salary=v;p.years=R(1,6);C.roster.push(p);C.free=C.free.filter(x=>x.id!==p.id);addNews("Подписан свободный агент "+p.name);save();render()};
 $("makeTrade").onclick=()=>{let p=C.roster.find(x=>x.id===$("tradePlayer").value),cl=+$("tradeClub").value,pi=$("tradePick").value;if(!p||cl===C.club)return;let chance=clamp(.15+(p.rating-65)*.012+(pi!==""?0.1:0),.08,.72);if(Math.random()>chance){$("tradeResult").textContent="Клуб отклонил предложение.";return}C.roster=C.roster.filter(x=>x.id!==p.id);let got=player(R(20,29),clamp(p.rating+R(-8,2),48,90));C.roster.push(got);if(pi!=="")C.picks.splice(+pi,1);let msg=`${names[cl][0]}: ${p.name} обменян на ${got.name}.`;C.trades.push(msg);addNews(msg);$("tradeResult").textContent=msg;render()};
