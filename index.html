@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head>...
+<!doctype html><html lang="ru"><head><meta charset="utf-8">...
 "use strict";
 const $ = id => document.getElementById(id);
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -413,8 +413,6 @@ function render() {
   renderCalendar();
   save();
 }
-save();
-}   // ← добавьте эту скобку, если её нет
 // ЧАСТЬ 2
 function exportSave() {
   let raw = localStorage.getItem(KEY);
