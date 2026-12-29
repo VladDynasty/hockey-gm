@@ -491,28 +491,7 @@ $("interview").onclick = () => { C.draft.interviews = true; C.interviews = C.dra
 $("combine").onclick = () => { C.draft.combined = true; $("draftResult").textContent = "Комбайн завершён. Тесты доступны в карточках проспектов."; save(); };
 $("pick").onclick = draftPick;
 $("draftAuto").onclick = () => { if (!confirm("Симулировать все оставшиеся выборы?")) return; while (C.draft.pick < 224) { let d = C.draft, p = d.players.filter(x => !x.taken).sort((a, b) => b.rating - a.rating)[0]; if (!p) break; p.taken = true; if (d.pick % 32 === C.club) { p.salary = .95; p.years = 3; C.roster.push(p); } d.pick++; } save(); render(); };
-$("makeTrade").onclick = () => {
-  const p = C.roster.find(x => x.id === $("tradePlayer").value);
-  const cl = +$("tradeClub").value;
-  const pi = $("tradePick").value;
-  if (!p || cl === C.club) return;
-  const outPlayers = [p];
-  const outPicks = pi !== "" ? [C.picks[+pi]] : [];
-  const candidates = Array.from({ length: 3 }, () => {
-    const r = clamp(Math.round(p.rating + R(-10, 4)), 48, 92);
-    return player(R(20, 30), r);
-  });
-  const targetValue = outPlayers.reduce((s, x) => s + playerValue(x), 0) + outPicks.reduce((s, pk) => s + pickValue(pk), 0);
-  candidates.sort((a, b) => Math.abs(playerValue(a) - targetValue) - Math.abs(playerValue(b) - targetValue));
-  const got = candidates[0];
-  const evalRes = evaluateTrade(outPlayers, outPicks, [got], []);
-  if (!evalRes.accepted) { $("tradeResult").textContent = evalRes.reason; return; }
-  C.roster = C.roster.filter(x => x.id !== p.id);
-  C.roster.push(got);
-  if (pi !== "") C.picks.splice(+pi, 1);
-  const msg = `${names[cl][0]}: ${p.name} обменян на ${got.name}. ${evalRes.reason}`;
-  C.trades.push(msg); addNews(msg); $("tradeResult").textContent = msg; render();
-};
+
 // ЧАСТЬ 6
 $("league").onchange = renderFA;
 $("faList").onclick = e => {
