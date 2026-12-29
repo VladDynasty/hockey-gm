@@ -17,6 +17,12 @@
 <section id="finance" class="screen hidden"><div class="panel"><h2>Бюджет</h2><div id="finStats" class="grid"></div><div class="grid"><label>Цена билета<input id="ticket" type="number" min="20" max="300"></label><label>Цена мерча<input id="merch" type="number" min="5" max="250"></label><label>Рост потолка<select id="capGrowth"><option value="1">+$1 млн</option><option value="4">+$4 млн</option><option value="9">+$9 млн</option></select></label><label>Сложность<select id="difficulty"><option>Лёгкая</option><option selected>Средняя</option><option>Сложная</option></select></label></div><h3>Спонсор</h3><select id="sponsor"><option>NorthStar Telecom</option><option>Polar Energy</option><option>Dynasty Bank</option><option>IceLine Motors</option><option>Summit Airlines</option></select><button id="signSponsor">Подписать</button><h3>Арена</h3><button id="vending">Вендинг $0,25 млн</button> <button id="coffee">Кофе $0,4 млн</button><p id="finDetail"></p></div></section>
 <section id="staff" class="screen hidden"><div class="panel"><h2>Тренеры, звенья, карьера</h2><p id="staffInfo"></p><button id="hireCoach">Нанять тренера</button> <button id="chemistry">Настроить химию звеньев</button><p id="chemText"></p><label><input id="firing" type="checkbox" checked> Разрешить увольнение менеджера</label></div></section>
 <section id="news" class="screen hidden"><div class="panel"><h2>Новости</h2><div id="newsList"></div></div></section>
+<section id="calendar" class="screen hidden">
+  <div class="panel">
+    <h2>Календарь</h2>
+    <div id="calendar-root"></div>
+  </div>
+</section>
 <section id="history" class="screen hidden"><div class="panel"><h2>История франшизы</h2><div id="historyList"></div><button id="save">Сохранить</button> <button id="menu">В меню</button></div></section>
 </section><footer>OFFLINE PWA · BUILD 1.0 · ЧЁРНО-ЗОЛОТОЙ СТИЛЬ</footer></main>
 <script>
