@@ -74,3 +74,246 @@ function player(age = R(18, 34), rating = R(55, 88)) {
     potential: rating >= 82 ? "Элитный" : rating >= 75 ? "Топ-6" : rating >= 67 ? "Топ-9" : "Ролевой"
   };
 }
+// ===== БЛОК 1.6: клуб =====
+function makeClub(id, league = "NHL") {
+  const s = names[id];
+  const roster = Array.from({ length: 23 }, (_, i) =>
+    player(R(21, 34), clamp((i < 12 ? s[2] : i < 20 ? s[3] : s[4]) + R(-8, 6), 55, 94))
+  );
+  roster.forEach((p, i) => {
+    p.pos = i < 12 ? "Нападающий" : i < 20 ? "Защитник" : "Вратарь";
+    p.salary = +(p.rating / 100 * 6.5 * R(70, 100) / 100).toFixed(2);
+  });
+  return {
+    id, name: s[0], market: s[1], atk: s[2], def: s[3], gk: s[4],
+    league, roster,
+    picks: Array.from({ length: 7 }, (_, i) => ({ round: i + 1, year: 2026 })),
+    cap: 104, floor: 25, cash: s[1] === "Крупный" ? 18 : s[1] === "Средний" ? 12 : 7,
+    status: "Пересборка", // Ребилд / Пересборка / Контендер
+    owner: null, coach: 3, chem: 0, pressure: 50
+  };
+}
+// ===== БЛОК 1.7: пики =====
+function makePicks(clubId, season) {
+  return Array.from({ length: 7 }, (_, i) => ({
+    round: i + 1,
+    year: 2026 + season,
+    slot: 16, // условная позиция в раунде
+    from: clubId
+  }));
+}
+function pickValue(pk) {
+  if (!pk || !pk.round) return 0;
+  const base = { 1: 100, 2: 55, 3: 30, 4: 18, 5: 10, 6: 6, 7: 3 };
+  let v = base[pk.round] || 3;
+  if (pk.year && C) {
+    const yearsOut = Math.max(0, pk.year - (2026 + (C.season || 0)));
+    v *= Math.pow(0.85, yearsOut);
+  }
+  return Math.round(v * 10) / 10;
+}
+// ===== БЛОК 1.8: драфт-класс =====
+function draftClass() {
+  let r = Math.random();
+  let type = r < .035 ? "super" : r < .16 ? "risk" : "balanced";
+  let players = [];
+  for (let i = 1; i <= 224; i++) {
+    let rating = type === "super"
+      ? (i === 1 ? 94 : i <= 6 ? R(82, 89) : R(54, 79))
+      : i <= 5 ? R(82, 88) : R(53, 80);
+    let p = player(18, rating);
+    p.rank = i;
+    p.hiddenBust = type === "risk" && i <= 5 ? Math.random() < .8 : Math.random() < .05;
+    p.combine = { speed: R(1, 600), bike: R(1, 600), lungs: R(1, 600), strength: R(1, 600) };
+    p.taken = false;
+    p.year = 2026 + (C ? C.season : 0);
+    players.push(p);
+  }
+  return { type, players, pick: 0, interviews: false, combined: false };
+}
+// ===== БЛОК 1.9: состояние карьеры =====
+function createCareerState(clubId, gmName = "Владислав Исаков", age = 28, accent = "статистика") {
+  const club = makeClub(clubId, "NHL");
+  return {
+    version: 3,
+    gmName, gmAge: age, gmAccent: accent,
+    club: clubId,
+    league: "NHL",
+    season: 0,
+    stage: 1,
+    difficulty: "Средний",
+    ownerType: one(["Частный", "Корпорация", "Бедный"]),
+    ownerMood: 50,
+    ownerPatience: 60,
+    firing: true,
+    roster: club.roster,
+    ahl: makeClub(clubId, "AHL"),
+    echl: null,
+    free: Array.from({ length: 80 }, () => player(R(19, 40), R(40, 90))),
+    cap: 104, floor: 25, growth: 4,
+    cash: club.cash,
+    ticket: 95, merch: 45, sponsor: "", vending: 0, coffee: 0,
+    coach: 3, chem: 0, pressure: 50, lossYears: 0,
+    played: 0, wins: 0, losses: 0, points: 0, gf: 0, ga: 0,
+    schedule: [], table: [], leagueSchedule: [],
+    draft: draftClass(),
+    picks: makePicks(clubId, 0),
+    history: [], news: [], log: [], trades: [],
+    meetings: 0, meetingReport: "",
+    strategies: [], radar: [],
+    deadline: false, lastChampion: null
+  };
+}
+// ===== БЛОК 1.10: новая карьера =====
+function newCareer(clubId) {
+  const gm = prompt("Введите имя и фамилию ГМ:", "Владислав Исаков") || "Владислав Исаков";
+  C = createCareerState(clubId, gm);
+  addNews(`Владелец назначил нового генерального менеджера: ${gm}.`);
+  save();
+  show("game");
+  render();
+}
+function show(id) {
+  ["home", "setup", "game"].forEach(x => {
+    const el = $(x);
+    if (el) el.classList.toggle("hidden", x !== id);
+  });
+}
+// ===== БЛОК 1.11: новости =====
+function yr() {
+  const y = 2026 + (C ? C.season : 0);
+  return y + "/" + String(y + 1).slice(2);
+}
+function addNews(t) {
+  if (!C) return;
+  C.news.unshift({ year: yr(), text: t });
+  C.log.unshift(t);
+  C.news = C.news.slice(0, 80);
+  C.log = C.log.slice(0, 15);
+}
+// ===== БЛОК 1.12: сохранение =====
+function backup() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      localStorage.setItem(BACK, raw);
+      const arr = JSON.parse(localStorage.getItem("hgm_backups") || "[]");
+      arr.unshift({ date: new Date().toISOString(), data: raw });
+      localStorage.setItem("hgm_backups", JSON.stringify(arr.slice(0, 5)));
+    }
+  } catch (e) { console.warn(e); }
+}
+function save() {
+  if (!C) return;
+  try {
+    backup();
+    localStorage.setItem(KEY, JSON.stringify(C));
+    const el = $("saveLabel");
+    if (el) el.textContent = "Сохранено локально · " + yr();
+  } catch (e) {
+    alert("Не удалось сохранить: возможно, закончилась память браузера.");
+  }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    C = normalize(JSON.parse(raw));
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+// ===== БЛОК 1.13: нормализация =====
+function valid(x) {
+  return x && Number.isInteger(x.club) && x.club >= 0 && x.club < 32
+    && Array.isArray(x.roster) && Array.isArray(x.schedule);
+}
+function normalize(x) {
+  if (!valid(x)) throw Error("Формат сохранения не распознан");
+  x.version = 3;
+  x.ahl = x.ahl || null;
+  x.echl = x.echl || null;
+  x.free = Array.isArray(x.free) ? x.free : [];
+  x.news = Array.isArray(x.news) ? x.news : [];
+  x.log = Array.isArray(x.log) ? x.log : [];
+  x.history = Array.isArray(x.history) ? x.history : [];
+  x.trades = Array.isArray(x.trades) ? x.trades : [];
+  x.picks = Array.isArray(x.picks) ? x.picks : makePicks(x.club, x.season || 0);
+  x.table = Array.isArray(x.table) && x.table.length === 32
+    ? x.table : names.map((_, id) => ({ id, gp: 0, w: 0, l: 0, pts: 0, gd: 0 }));
+  x.season = clamp(+x.season || 0, 0, 34);
+  x.stage = +x.stage || 1;
+  x.cap = +x.cap || 104;
+  x.floor = +x.floor || 25;
+  x.growth = +x.growth || 4;
+  x.difficulty = x.difficulty || "Средний";
+  x.ownerType = x.ownerType || "Корпорация";
+  x.ownerMood = +x.ownerMood || 50;
+  x.ownerPatience = +x.ownerPatience || 60;
+  x.firing = x.firing !== false;
+  x.radar = Array.isArray(x.radar) ? x.radar : [];
+  x.strategies = Array.isArray(x.strategies) ? x.strategies : [];
+  x.draft = x.draft && Array.isArray(x.draft.players) ? x.draft : draftClass();
+  x.leagueSchedule = Array.isArray(x.leagueSchedule) && x.leagueSchedule.length === 496
+    ? x.leagueSchedule : generateLeagueSchedule();
+  return x;
+}
+// ===== БЛОК 1.14: расписание =====
+function generateLeagueSchedule() {
+  const n = 32, rounds = n - 1;
+  const ids = names.map((_, i) => i);
+  const rotation = ids.slice(1);
+  const all = [];
+  for (let r = 0; r < rounds; r++) {
+    const pairs = [[ids[0], rotation[0]]];
+    for (let i = 1; i < n / 2; i++) pairs.push([rotation[i], rotation[n - 1 - i]]);
+    pairs.forEach(([a, b], idx) => {
+      all.push({
+        id: `S${C.season}-R${r + 1}-G${idx + 1}`,
+        round: r + 1,
+        home: r % 2 === 0 ? a : b,
+        away: r % 2 === 0 ? b : a,
+        done: false,
+        score: null
+      });
+    });
+    rotation.unshift(rotation.pop());
+  }
+  return all;
+}
+function schedule() {
+  C.played = 0; C.wins = 0; C.losses = 0; C.points = 0; C.gf = 0; C.ga = 0;
+  C.table = names.map((_, id) => ({ id, gp: 0, w: 0, l: 0, pts: 0, gd: 0 }));
+  C.leagueSchedule = generateLeagueSchedule();
+  C.schedule = C.leagueSchedule.filter(m => m.home === C.club || m.away === C.club);
+}
+// ===== БЛОК 1.15: симуляция =====
+function teamStrength(id) {
+  if (id === C.club) {
+    if (!C.roster.length) return 50;
+    const avg = C.roster.reduce((s, p) => s + p.rating, 0) / C.roster.length;
+    return avg + (C.chem || 0) * 0.3;
+  }
+  const c = names[id];
+  return (c[2] + c[3] + c[4]) / 3;
+}
+function simulateMatch(homeId, awayId) {
+  const hs = teamStrength(homeId) + 1.5, as = teamStrength(awayId), diff = hs - as;
+  let hg = Math.max(0, Math.round(2.6 + diff * 0.12 + (Math.random() - 0.5) * 3));
+  let ag = Math.max(0, Math.round(2.5 - diff * 0.12 + (Math.random() - 0.5) * 3));
+  if (hg === ag) { if (Math.random() < 0.5) hg++; else ag++; }
+  return [hg, ag];
+}
+function applyResult(homeId, awayId, hg, ag) {
+  const h = C.table[homeId], a = C.table[awayId];
+  h.gp++; a.gp++; h.gd += hg - ag; a.gd += ag - hg;
+  if (hg > ag) { h.w++; h.pts += 2; a.l++; } else { a.w++; a.pts += 2; h.l++; }
+}
+function simulateRound(roundNumber) {
+  if (!C.leagueSchedule) return;
+  C.leagueSchedule.filter(m => m.round === roundNumber && !m.done).forEach(m => {
+    if (m.home === C.club || m.away === C.club) return;
+    const [hg, ag] = simulateMatch(m.home, m.away);
+    m.done = true; m.score = [hg, ag];
+    applyResult(m.home, m.away, hg, ag);
+  });
+}
